@@ -25,7 +25,8 @@ abstract class VulkanDeviceMixin {
     @Redirect(
             remap = false,
             method = "<init>",
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK10;vkCreatePipelineCache(Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkPipelineCacheCreateInfo;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Ljava/nio/LongBuffer;)I")
+            at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK10;vkCreatePipelineCache(Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkPipelineCacheCreateInfo;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Ljava/nio/LongBuffer;)I"),
+            require = 0
     )
     private int iriscache$createPipelineCache(VkDevice device, VkPipelineCacheCreateInfo createInfo,
                                                VkAllocationCallbacks allocator, LongBuffer handle) {
