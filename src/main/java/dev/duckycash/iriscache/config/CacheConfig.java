@@ -41,10 +41,10 @@ public final class CacheConfig {
     }
 
     private static int parseInt(String value, int fallback, int min, int max) {
-        try { return Math.clamp(Integer.parseInt(value), min, max); } catch (RuntimeException ignored) { return fallback; }
+        try { return Math.max(min, Math.min(max, Integer.parseInt(value))); } catch (RuntimeException ignored) { return fallback; }
     }
     private static long parseLong(String value, long fallback, long min, long max) {
-        try { return Math.clamp(Long.parseLong(value), min, max); } catch (RuntimeException ignored) { return fallback; }
+        try { return Math.max(min, Math.min(max, Long.parseLong(value))); } catch (RuntimeException ignored) { return fallback; }
     }
 
     public boolean enabled() { return enabled; }
@@ -53,6 +53,6 @@ public final class CacheConfig {
     public long maxCacheSizeMb() { return maxCacheSizeMb; }
     public void setEnabled(boolean value) { enabled = value; }
     public void setAutomaticCleanup(boolean value) { automaticCleanup = value; }
-    public void setExpirationDays(int value) { expirationDays = Math.clamp(value, 0, 3650); }
-    public void setMaxCacheSizeMb(long value) { maxCacheSizeMb = Math.clamp(value, 64, 131072); }
+    public void setExpirationDays(int value) { expirationDays = Math.max(0, Math.min(3650, value)); }
+    public void setMaxCacheSizeMb(long value) { maxCacheSizeMb = Math.max(64, Math.min(131072, value)); }
 }
