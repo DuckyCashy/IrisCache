@@ -85,7 +85,7 @@ class CacheStoreTest {
     }
 
     @Test
-    void ignoresEmptyAndOversizedPayloads() throws IOException {
+    void ignoresEmptyPayloadsAndBlankKeys() throws IOException {
         CacheStore store = newStore();
         store.put("empty", new byte[0]);
         store.put("blank-key", new byte[] {1});
