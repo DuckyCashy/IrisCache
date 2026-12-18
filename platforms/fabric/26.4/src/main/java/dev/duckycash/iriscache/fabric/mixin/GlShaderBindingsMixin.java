@@ -17,12 +17,13 @@ import java.util.Map;
  * Hooks Iris 1.12's OpenGL shader binding constructor. Vulkan uses a separate
  * pipeline and is intentionally not intercepted by this mixin.
  */
-@Mixin(targets = "net.irisshaders.iris.opengl.GlShaderBindings")
+@Mixin(targets = "net.irisshaders.iris.opengl.GlShaderBindings", remap = false)
 abstract class GlShaderBindingsMixin {
     @Unique private boolean iriscache$restored;
     @Unique private String iriscache$key;
 
     @Redirect(
+            remap = false,
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glCreateProgram()I")
     )
@@ -35,6 +36,7 @@ abstract class GlShaderBindingsMixin {
     }
 
     @Redirect(
+            remap = false,
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glCompileShader(I)V")
     )
@@ -44,6 +46,7 @@ abstract class GlShaderBindingsMixin {
 
 
     @Redirect(
+            remap = false,
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glAttachShader(II)V")
     )
@@ -52,6 +55,7 @@ abstract class GlShaderBindingsMixin {
     }
 
     @Redirect(
+            remap = false,
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glLinkProgram(I)V")
     )
