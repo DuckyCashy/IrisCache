@@ -1,7 +1,7 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "dev.duckycash.iriscache.legacy.mixin",
+  "package": "dev.duckycash.iriscache.fabric.legacy.mixin",
   "compatibilityLevel": "JAVA_21",
   "refmap": "iriscache.refmap.json",
   "client": [
