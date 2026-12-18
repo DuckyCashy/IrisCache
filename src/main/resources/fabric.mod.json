@@ -4,23 +4,32 @@
   "version": "${version}",
   "name": "IrisCache",
   "description": "Persistent shader-program cache infrastructure for Iris.",
-  "authors": ["Duckycash"],
+  "authors": [
+    "Duckycash"
+  ],
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.duckycash.iriscache.IrisCacheClient"],
-    "modmenu": ["dev.duckycash.iriscache.integration.ModMenuIntegration"]
+    "client": [
+      "dev.duckycash.iriscache.IrisCacheClient"
+    ],
+    "modmenu": [
+      "dev.duckycash.iriscache.integration.ModMenuIntegration"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "*",
     "java": ">=21",
     "fabric-api": "*",
-    "iris": "*"
+    "iris": ">=1.8.8"
   },
   "suggests": {
     "sodium": "*",
     "modmenu": "*",
     "sodium_options_api": "*"
-  }
+  },
+  "mixins": [
+    "iriscache.mixins.json"
+  ]
 }
