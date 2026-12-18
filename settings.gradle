@@ -7,10 +7,9 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    // Loom adds a local remapped-mods repository during plugin setup.
-    // PREFER_SETTINGS keeps dependency resolution centralized without
-    // rejecting that Loom-managed project repository.
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    // Loom injects a project-level repository for remapped mods.
+    // PREFER_PROJECT allows Loom's repository while retaining these defaults.
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
         mavenCentral()
