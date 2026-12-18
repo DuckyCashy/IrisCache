@@ -1,16 +1,36 @@
 # IrisCache
 
-Persistent shader-program caching infrastructure for Iris, intended to reduce repeated shader compilation work between game sessions.
+Persistent shader-program cache infrastructure for Iris, designed to reduce repeated shader compilation work between game sessions.
 
 ## Status
 
-**Early development / experimental.** The disk cache engine, cache identity builder, configuration, and Mod Menu entrypoint are in place. The actual Iris compilation/link integration is not enabled yet: storing arbitrary bytes is not enough to accelerate shaders, and Iris' rendering backend differs across Minecraft generations. Do not treat this build as a working shader-compilation fix yet.
+**Early development / experimental.** The disk cache engine, cache identity builder, configuration, Mod Menu entrypoint, and loader-neutral runtime lifecycle are in place. The actual Iris compilation/link integration is not enabled yet: storing arbitrary bytes is not enough to accelerate shaders. Do not treat current builds as a working shader-compilation fix.
+
+## Compatibility target
+
+IrisCache is being developed for Minecraft **1.21.1 through 26.4**, with these loader targets:
+
+| Loader | Target |
+| --- | --- |
+| Fabric | 1.21.1 through 26.4 |
+| Quilt | 1.21.1 through 26.4, where Iris and the loader APIs are available |
+| NeoForge | 1.21.1 through 26.4, where Iris and the loader APIs are available |
+
+This is the project target, **not a claim that every version/loader combination is already released or tested**. Compatibility will be tracked per Minecraft version and loader. Each supported combination needs its own build validation and, where Minecraft internals changed, a version-specific adapter.
+
+### Why separate adapters?
+
+- The disk cache, cache identity, expiration, and size management are loader-neutral Java.
+- Fabric, Quilt, and NeoForge have different entrypoints and metadata.
+- Minecraft 26.x has a substantially changed rendering stack compared with 1.21.x.
+- Iris 1.12+ includes a major Vulkan rewrite. A GPU program binary is backend- and driver-specific; an OpenGL cache cannot be assumed to work for Vulkan.
 
 ## Planned integrations
 
-- **Iris:** capture and restore compatible compiled program binaries where the active graphics backend exposes a supported binary-cache API.
-- **Sodium:** a dedicated settings page through Sodium Options API, with a version-specific adapter.
-- **Mod Menu:** configuration entrypoint.
+- **Iris:** capture and restore compatible compiled program binaries through supported backend APIs. This is the main performance feature and is not implemented yet.
+- **Sodium:** a dedicated settings page through Sodium Options API, with version-specific adapters.
+- **Mod Menu:** configuration entrypoint where available.
+- **Loaders:** separate Fabric, Quilt, and NeoForge entrypoints sharing the same cache runtime.
 
 ## Cache design
 
@@ -33,17 +53,17 @@ cache.maxSizeMb=2048
 
 ## Building
 
-Requires JDK 21 and Gradle 9-compatible tooling for the current development target.
+The root project currently builds the Fabric 1.21.1 development target. The loader-neutral runtime is being separated from loader entrypoints before the Quilt and NeoForge build targets are added. Minecraft 26.4 requires its own toolchain and rendering adapter; changing `minecraft_version` alone does not port the project.
+
+Requires JDK 21 for the current 1.21.1 baseline.
 
 ```bash
 gradle build
 ```
 
-The default development target is Minecraft 1.21.1. Version-specific dependency coordinates and rendering hooks still need dedicated ports; changing `minecraft_version` alone does not make every Minecraft version compatible. Minecraft 26.4 has a substantially changed rendering stack and needs its own backend adapter.
-
 ## Bug reports
 
-Please include Minecraft, Fabric Loader, Iris and Sodium versions, GPU, graphics driver version, shader pack, and `latest.log`.
+Please include Minecraft, loader, Iris and Sodium versions, GPU, graphics driver version, shader pack, and `latest.log`.
 
 ## License
 
