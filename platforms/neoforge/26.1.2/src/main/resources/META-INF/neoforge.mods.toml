@@ -26,7 +26,7 @@ side="CLIENT"
 [[dependencies.iriscache]]
 modId="iris"
 type="required"
-versionRange="[1.10.0,)"
+versionRange="[1.11.4,)"
 ordering="AFTER"
 side="CLIENT"
 
