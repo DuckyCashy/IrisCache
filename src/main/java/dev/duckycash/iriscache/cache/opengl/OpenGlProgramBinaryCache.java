@@ -1,6 +1,7 @@
 package dev.duckycash.iriscache.cache.opengl;
 
 import dev.duckycash.iriscache.CacheRuntime;
+import dev.duckycash.iriscache.IrisCacheLog;
 import dev.duckycash.iriscache.cache.CacheStore;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL;
@@ -11,6 +12,7 @@ import org.lwjgl.opengl.GL41C;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * OpenGL 4.1 program-binary persistence. All methods must be called on the
@@ -19,6 +21,8 @@ import java.nio.IntBuffer;
 public final class OpenGlProgramBinaryCache {
     private static final int FORMAT_HEADER_BYTES = Integer.BYTES;
     private static final int MAX_BINARY_BYTES = 256 * 1024 * 1024;
+    private static final AtomicBoolean HIT_LOGGED = new AtomicBoolean();
+    private static final AtomicBoolean STORE_LOGGED = new AtomicBoolean();
 
     private OpenGlProgramBinaryCache() { }
 
@@ -57,6 +61,9 @@ public final class OpenGlProgramBinaryCache {
             GL41C.glProgramBinary(program, binaryFormat, binary);
             boolean restored = GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE;
             if (!restored) cache.invalidate(key);
+            else if (HIT_LOGGED.compareAndSet(false, true)) {
+                IrisCacheLog.info("Restored a cached OpenGL program binary; shader compile/link skipped for this program.");
+            }
             return restored;
         } catch (IOException | RuntimeException failure) {
             try { cache.invalidate(key); } catch (IOException ignored) { }
@@ -87,6 +94,9 @@ public final class OpenGlProgramBinaryCache {
             encoded.putInt(format.get(0));
             encoded.put(binary);
             cache.put(key, encoded.array());
+            if (STORE_LOGGED.compareAndSet(false, true)) {
+                IrisCacheLog.info("Saved the first OpenGL program binary to the persistent cache.");
+            }
         } catch (IOException | RuntimeException ignored) {
             // Disk-cache failures must never interrupt Iris' normal shader pipeline.
         }
