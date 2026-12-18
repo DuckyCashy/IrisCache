@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/iriscache-banner.svg" alt="IrisCache — Persistent Shader Cache Infrastructure" width="100%">
+  <img src="assets/iriscache-banner.png" alt="IrisCache — Persistent Shader Cache" width="100%">
 </p>
 
 <p align="center">
@@ -21,17 +21,11 @@
 
 IrisCache is an experimental project exploring persistent, on-disk storage for compiled shader-program data used by [Iris](https://modrinth.com/mod/iris). The goal is to reduce repeated shader compilation work across game launches and shader reloads.
 
-**Important:** the cache storage engine and runtime infrastructure exist, but the connection to Iris's real shader compilation/link pipeline is not complete. Current builds should not be expected to reduce shader loading times yet. This project is actively being developed.
+**Important:** the cache storage engine and runtime infrastructure exist, but the connection to Iris's real shader compilation/link pipeline is not complete. Current builds should not be expected to reduce shader loading times yet.
 
 ## Compatibility targets
 
-The long-term target is Minecraft **1.21.1 through 26.4**, across:
-
-- Fabric
-- Quilt
-- NeoForge
-
-These are development targets, not a promise that every loader/version combination is currently available or tested. Check the [compatibility matrix](docs/COMPATIBILITY_MATRIX.md) for the honest per-platform status. A combination is only considered supported after its build and in-game tests pass.
+The long-term target is Minecraft **1.21.1 through 26.4**, across Fabric, Quilt, and NeoForge. These are development targets, not a promise that every loader/version combination is currently available or tested. Check [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the per-platform status.
 
 ## Planned features
 
@@ -50,11 +44,11 @@ These are development targets, not a promise that every loader/version combinati
 - **Automatic cleanup:** old entries can expire, and the cache can enforce a size limit.
 - **Backend isolation:** graphics program binaries are not assumed to be portable between GPUs, drivers, OpenGL, and Vulkan.
 
-Iris 1.12+ includes major Vulkan work. OpenGL program-binary caching and Vulkan pipeline caching are different problems; IrisCache must integrate with the appropriate backend rather than treating them as interchangeable.
+OpenGL program-binary caching and Vulkan pipeline caching are different problems. They must be integrated with the correct Iris backend rather than treated as interchangeable.
 
 ## Configuration
 
-The generated `config/iriscache.properties` file currently uses these settings:
+The generated `config/iriscache.properties` file currently uses:
 
 ```properties
 cache.enabled=true
@@ -65,34 +59,29 @@ cache.maxSizeMb=2048
 
 Set `cache.expirationDays=0` to disable age-based expiration.
 
-## Building from source
+## Building and running from Windows
 
-The repository contains independent Gradle projects for different loader/version targets. Use the JDK and Gradle version specified by the corresponding project and [CI workflow](.github/workflows/platform-builds.yml).
+Install the JDK required by the target and a compatible Gradle installation. The root project uses Java 21 and Gradle 8.14.3. Newer Minecraft projects use Java 25 and their versions are listed in [platform-builds.yml](.github/workflows/platform-builds.yml).
 
-| Project | Minecraft | Loader |
-|---|---:|---|
-| Root project | 1.21.1 | Fabric |
-| `platforms/neoforge/1.21.1` | 1.21.1 | NeoForge |
-| `platforms/fabric/26.4` | 26.4 | Fabric |
-| `platforms/neoforge/26.4` | 26.4 | NeoForge |
+| Script | Purpose |
+|---|---|
+| `build.bat` | Build the root Fabric 1.21.1 project |
+| `run-client.bat` | Launch the root Fabric development client |
+| `clean.bat` | Clean the root project |
+| `scripts/build-all.bat` | Build every configured loader/version project |
+| `scripts/run-fabric-1.21.1.bat` | Launch Fabric 1.21.1 |
+| `scripts/run-fabric-26.4.bat` | Launch Fabric 26.4 |
+| `scripts/run-neoforge-26.4.bat` | Launch NeoForge 26.4 |
 
-Other versions in the 1.21.1–26.4 range are being ported and validated separately. Quilt compatibility is being investigated through its Fabric compatibility layer; it is not yet a verified standalone build target.
+For multi-target builds, set `JAVA_HOME_21` and `JAVA_HOME_25` to the corresponding JDK installation directories before running `scripts/build-all.bat`. Scripts use a project-local `gradlew.bat` if one is present; otherwise they use the installed `gradle` command.
 
 ## Reporting issues
 
-When reporting a bug, include:
-
-- Minecraft version and mod loader.
-- Iris, Sodium, and shader-pack versions.
-- GPU model and graphics driver version.
-- Whether the issue happens on OpenGL or Vulkan, if applicable.
-- The relevant part of `latest.log`.
-
-Please do not report an untested version combination as officially supported.
+Include the Minecraft version and loader, Iris/Sodium/shader-pack versions, GPU and driver, graphics backend, and the relevant part of `latest.log`.
 
 ## Project status
 
-IrisCache is **experimental and not feature-complete**. The current work focuses on reliable multi-loader builds and the cache foundation. The main performance feature—saving and restoring real Iris shader program data—still needs implementation and testing.
+IrisCache is **experimental and not feature-complete**. The main performance feature—saving and restoring real Iris shader program data—still needs implementation and in-game validation. A successful Gradle build does not mean the shader cache is active.
 
 ## License
 
