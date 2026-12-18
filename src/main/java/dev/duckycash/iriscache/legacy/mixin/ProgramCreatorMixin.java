@@ -67,7 +67,7 @@ abstract class ProgramCreatorMixin {
                 if (shaderName.endsWith(".vsh")) vertex = source;
                 else if (shaderName.endsWith(".fsh")) fragment = source;
                 else if (shaderName.endsWith(".gsh")) geometry = source;
-                else otherStages.append(shaderName).append('\\n').append(source).append('\\n');
+                else otherStages.append(shaderName).append('\n').append(source).append('\n');
             }
 
             String vendor = GL11C.glGetString(GL11C.GL_VENDOR);
