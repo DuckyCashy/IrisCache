@@ -4,10 +4,10 @@ This table tracks development status, not aspirational compatibility claims.
 
 | Minecraft | Fabric | Quilt | NeoForge |
 | --- | --- | --- | --- |
-| 1.21.1 | Existing development baseline | Adapter not implemented | Adapter not implemented |
+| 1.21.1 | Existing development baseline | Fabric-compatible path documented; test pending | Initial adapter added; build not verified |
 | 1.21.x (other releases) | Version-specific port required | Version-specific port required | Version-specific port required |
 | 26.1–26.3 | New rendering/toolchain line required | Verify Iris/loader availability per release | New rendering/toolchain line required |
-| 26.4 | New rendering/toolchain line required | Verify Iris/loader availability per release | New rendering/toolchain line required |
+| 26.4 | Dedicated build profile added; build not verified | No compatible Iris + Quilt target verified yet | Dedicated build profile added; build not verified |
 
 ## Release rule
 
