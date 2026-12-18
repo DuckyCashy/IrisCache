@@ -21,7 +21,7 @@
 
 IrisCache is an experimental project exploring persistent, on-disk storage for compiled shader-program data used by [Iris](https://modrinth.com/mod/iris). The goal is to reduce repeated shader compilation work across game launches and shader reloads.
 
-**Important:** the OpenGL program-binary hook is now implemented for the Fabric 26.4 profile targeting Iris 1.12.5+. It has not yet been validated in a live game, so performance gains and runtime stability are not claimed. Other loader/version profiles still use the cache engine without an Iris compile/link hook.
+**Important:** Iris program-binary hooks have now been added for Fabric and NeoForge profiles across the requested version lines. Iris 1.21.1, 26.1.2, and 26.2 use the legacy program builder and can skip program linking on a cache hit; shader compilation still occurs first. Iris 26.3 and 26.4 use the newer `GlShaderBindings` path and can skip shader compilation and linking on a cache hit. These hooks still require clean CI builds and live-game validation before they can be called supported.
 
 ## Compatibility targets
 
@@ -29,7 +29,7 @@ The long-term target is Minecraft **1.21.1 through 26.4**, across Fabric, Quilt,
 
 ## Planned features
 
-- Persistent OpenGL 4.1 program binaries for the Fabric 26.4 + Iris 1.12.5 development target.
+- Persistent OpenGL 4.1 program binaries across the Fabric/NeoForge version profiles, with version-specific Iris hooks.
 - Cache keys that account for shader source, shader pack, Iris/Minecraft version, graphics backend, GPU, and driver.
 - Automatic expiration of entries after a configurable period of inactivity.
 - Maximum cache size with least-recently-used cleanup.
@@ -44,7 +44,7 @@ The long-term target is Minecraft **1.21.1 through 26.4**, across Fabric, Quilt,
 - **Automatic cleanup:** old entries can expire, and the cache can enforce a size limit.
 - **Backend isolation:** graphics program binaries are not assumed to be portable between GPUs, drivers, OpenGL, and Vulkan.
 
-OpenGL 4.1 program-binary caching is wired into the Iris 1.12 `GlShaderBindings` constructor for the Fabric 26.4 profile. It skips shader compilation and linking on a valid cache hit. Vulkan uses a separate pipeline and currently falls back to Iris' normal compilation path. Other Minecraft/loader profiles do not yet have this hook.
+OpenGL 4.1 program-binary caching is wired into Iris' legacy `ProgramCreator` path for 1.21.1, 26.1.2, and 26.2, and the newer Iris 1.12 `GlShaderBindings` path for 26.3 and 26.4. Legacy cache hits skip program linking but still compile shader objects; Iris 1.12 cache hits skip shader compilation, attachment, and linking. Vulkan uses a separate pipeline and currently falls back to Iris' normal pipeline creation.
 
 ## Configuration
 
@@ -82,7 +82,7 @@ Include the Minecraft version and loader, Iris/Sodium/shader-pack versions, GPU 
 
 ## Project status
 
-IrisCache is **experimental and not feature-complete**. The Fabric 26.4 OpenGL hook and disk binary store are implemented, but in-game validation, Vulkan pipeline caching, and the remaining loader/version hooks are still outstanding. A successful Gradle build does not mean the shader cache is active.
+IrisCache is **experimental and not feature-complete**. The OpenGL hooks and disk binary store are implemented for the configured Fabric and NeoForge targets, but clean CI validation and live-game testing are still outstanding. Vulkan pipeline caching is not implemented. A successful Gradle build does not mean the shader cache is active.
 
 ## License
 
