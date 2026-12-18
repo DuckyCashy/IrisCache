@@ -5,7 +5,7 @@ import dev.duckycash.iriscache.IrisCacheLog;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,10 +19,10 @@ public final class IrisCacheNeoForge {
 
     public IrisCacheNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         IrisCacheLog.install(LOGGER::info);
-        modEventBus.addListener(this::onClientSetup);
+        modEventBus.addListener(this::onCommonSetup);
     }
 
-    private void onClientSetup(FMLClientSetupEvent event) {
+    private void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
             try {
                 CacheRuntime.initialize(FMLPaths.CONFIGDIR.get(), FMLPaths.GAMEDIR.get());
