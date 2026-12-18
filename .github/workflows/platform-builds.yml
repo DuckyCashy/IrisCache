@@ -41,6 +41,18 @@ jobs:
             project: platforms/fabric/26.4
             java: '25'
             gradle: '9.8.0'
+          - name: NeoForge 26.1.2
+            project: platforms/neoforge/26.1.2
+            java: '25'
+            gradle: '9.2.1'
+          - name: NeoForge 26.2
+            project: platforms/neoforge/26.2
+            java: '25'
+            gradle: '9.2.1'
+          - name: NeoForge 26.3
+            project: platforms/neoforge/26.3
+            java: '25'
+            gradle: '9.2.1'
           - name: NeoForge 26.4
             project: platforms/neoforge/26.4
             java: '25'
