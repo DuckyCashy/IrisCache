@@ -2,6 +2,8 @@ package dev.duckycash.iriscache.neoforge;
 
 import dev.duckycash.iriscache.CacheRuntime;
 import dev.duckycash.iriscache.IrisCacheLog;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
@@ -15,10 +17,9 @@ public final class IrisCacheNeoForge {
     public static final String MOD_ID = "iriscache";
     private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    public IrisCacheNeoForge() {
+    public IrisCacheNeoForge(IEventBus modEventBus, ModContainer modContainer) {
         IrisCacheLog.install(LOGGER::info);
-        net.neoforged.fml.ModLoadingContext.get().getActiveContainer()
-                .getEventBus().addListener(this::onClientSetup);
+        modEventBus.addListener(this::onClientSetup);
     }
 
     private void onClientSetup(FMLClientSetupEvent event) {
