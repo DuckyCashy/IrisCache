@@ -42,6 +42,15 @@ abstract class GlShaderBindingsMixin {
         if (!iriscache$restored) org.lwjgl.opengl.GL20C.glCompileShader(shader);
     }
 
+
+    @Redirect(
+            method = "<init>",
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glAttachShader(II)V")
+    )
+    private void iriscache$attachShader(int program, int shader) {
+        if (!iriscache$restored) org.lwjgl.opengl.GL20C.glAttachShader(program, shader);
+    }
+
     @Redirect(
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glLinkProgram(I)V")
