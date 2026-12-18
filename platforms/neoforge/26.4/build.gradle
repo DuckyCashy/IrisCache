@@ -7,6 +7,11 @@ repositories {
     mavenCentral()
 }
 
+dependencies {
+    compileOnly 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7'
+    annotationProcessor 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7'
+}
+
 group = 'dev.duckycash.iriscache'
 version = project.mod_version
 
@@ -55,9 +60,3 @@ tasks.withType(ProcessResources).configureEach {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-
-jar {
-    manifest {
-        attributes(['MixinConfigs': 'iriscache.mixins.json'])
-    }
-}
