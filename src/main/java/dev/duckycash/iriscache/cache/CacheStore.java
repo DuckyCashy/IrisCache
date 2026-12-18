@@ -195,6 +195,12 @@ public final class CacheStore {
         }
     }
 
+    /** Removes one entry, for example when a graphics driver rejects its program binary. */
+    public synchronized void invalidate(String cacheKey) throws IOException {
+        if (cacheKey == null || cacheKey.isBlank()) return;
+        Files.deleteIfExists(binaryPath(cacheKey));
+    }
+
     public synchronized void clear() throws IOException {
         try (Stream<Path> files = Files.list(directory)) {
             for (Path file : files.filter(Files::isRegularFile).toList()) Files.deleteIfExists(file);
