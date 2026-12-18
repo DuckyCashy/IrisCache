@@ -59,13 +59,15 @@ cache.maxSizeMb=2048
 
 ## Building
 
-The root project currently builds the Fabric 1.21.1 development target. The loader-neutral runtime is being separated from loader entrypoints before the Quilt and NeoForge build targets are added. Minecraft 26.4 requires its own toolchain and rendering adapter; changing `minecraft_version` alone does not port the project.
+The root project is the Fabric 1.21.1 baseline. Additional independent build projects are provided under `platforms/`:
 
-Requires JDK 21 for the current 1.21.1 baseline.
+- `platforms/neoforge/1.21.1`
+- `platforms/fabric/26.4`
+- `platforms/neoforge/26.4`
 
-```bash
-gradle build
-```
+Run `gradle build` from the project directory you want to build. Use JDK 21 for the 1.21.1 projects and JDK 25 for the 26.4 projects. The exact Gradle versions are recorded in `.github/workflows/platform-builds.yml` and the platform README files.
+
+Quilt initially uses the Fabric-compatible artifact through Quilt Loader; it still needs real-instance validation. Intermediate Minecraft releases between 1.21.1 and 26.4 are not all ported yet. Each needs its own build validation and, when necessary, a version-specific rendering adapter.
 
 ## Bug reports
 
