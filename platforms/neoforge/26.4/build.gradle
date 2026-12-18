@@ -2,6 +2,11 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.150'
 }
 
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
 group = 'dev.duckycash.iriscache'
 version = project.mod_version
 
@@ -48,4 +53,11 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.withType(ProcessResources).configureEach {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+
+jar {
+    manifest {
+        attributes(['MixinConfigs': 'iriscache.mixins.json'])
+    }
 }
