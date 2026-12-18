@@ -8,7 +8,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     // Loom injects a project-level repository for remapped mods.
-    // PREFER_PROJECT allows Loom's repository while retaining these defaults.
+    // Loom adds a remapped-mod repository at project level, so project repositories must remain allowed.
     repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
