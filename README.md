@@ -44,7 +44,7 @@ The long-term target is Minecraft **1.21.1 through 26.4**, across Fabric, Quilt,
 - **Automatic cleanup:** old entries can expire, and the cache can enforce a size limit.
 - **Backend isolation:** graphics program binaries are not assumed to be portable between GPUs, drivers, OpenGL, and Vulkan.
 
-OpenGL 4.1 program-binary caching is wired into Iris' legacy `ProgramCreator` path for 1.21.1, 26.1.2, and 26.2, and the newer Iris 1.12 `GlShaderBindings` path for 26.3 and 26.4. Legacy cache hits skip program linking but still compile shader objects; Iris 1.12 cache hits skip shader compilation, attachment, and linking. Vulkan uses a separate pipeline and currently falls back to Iris' normal pipeline creation.
+OpenGL 4.1 program-binary caching is wired into Iris' legacy `ProgramCreator` path for 1.21.1, 26.1.2, and 26.2, and the newer Iris 1.12 `GlShaderBindings` path for 26.3 and 26.4. Legacy cache hits skip program linking but still compile shader objects; Iris 1.12 cache hits skip shader compilation, attachment, and linking. For Iris 1.12 on 26.3 and 26.4, Vulkan `VkPipelineCache` data is loaded when the device cache is created and saved before device shutdown. Vulkan validates cached data against the active device/driver; invalid data falls back to an empty pipeline cache.
 
 ## Configuration
 
@@ -82,7 +82,7 @@ Include the Minecraft version and loader, Iris/Sodium/shader-pack versions, GPU 
 
 ## Project status
 
-IrisCache is **experimental and not feature-complete**. The OpenGL hooks and disk binary store are implemented for the configured Fabric and NeoForge targets, but clean CI validation and live-game testing are still outstanding. Vulkan pipeline caching is not implemented. A successful Gradle build does not mean the shader cache is active.
+IrisCache is **experimental and not feature-complete**. The OpenGL and Vulkan cache hooks and disk store are implemented for the configured Fabric and NeoForge targets. Clean CI builds are being checked; live-game testing is still required before any combination is marked supported. A successful Gradle build does not mean the shader cache is active.
 
 ## License
 
