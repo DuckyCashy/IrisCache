@@ -18,7 +18,7 @@ import java.lang.reflect.Method;
 import java.nio.LongBuffer;
 
 /** Persists Iris' VulkanDevice pipeline cache across game launches. */
-@Mixin(targets = "com.mojang.renderpearl.backend.vulkan.VulkanDevice", remap = false)
+@Mixin(targets = "com.mojang.renderpearl.backend.vulkan.VulkanDevice", remap = false, priority = 900)
 abstract class VulkanDeviceMixin {
     @Shadow(remap = false) public abstract VkDevice vkDevice();
 
