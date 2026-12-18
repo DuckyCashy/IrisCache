@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-fabric-1-21-1:
+    name: Fabric / Minecraft 1.21.1
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,5 +20,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.0.0'
       - name: Build
         run: gradle build --no-daemon
+
