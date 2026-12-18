@@ -29,6 +29,7 @@ sourceSets {
         java {
             srcDirs = ['src/main/java', '../../../src/main/java', '../../common/src/main/java']
             exclude 'dev/duckycash/iriscache/integration/**'
+            exclude 'dev/duckycash/iriscache/fabric/legacy/mixin/**'
         }
         // Keep Gradle's default src/main/resources directory only once.
     }
