@@ -25,6 +25,12 @@ This is the project target, **not a claim that every version/loader combination 
 - Minecraft 26.x has a substantially changed rendering stack compared with 1.21.x.
 - Iris 1.12+ includes a major Vulkan rewrite. A GPU program binary is backend- and driver-specific; an OpenGL cache cannot be assumed to work for Vulkan.
 
+## Multi-loader and version targets
+
+The project is being split into shared cache/runtime code and loader-specific builds. The current development targets are Fabric 1.21.1, NeoForge 1.21.1, Fabric 26.4.x, and NeoForge 26.4.x. Quilt is targeted through Quilt Loader's Fabric compatibility layer where the matching Iris and QFAPI releases are available. The intermediate Minecraft versions from 1.21.1 through 26.4 are being added as separate validated profiles; see [the compatibility matrix](docs/COMPATIBILITY_MATRIX.md) and [platform build notes](platforms/README.md).
+
+**These are development targets, not a claim that every listed combination is already verified.**
+
 ## Planned integrations
 
 - **Iris:** capture and restore compatible compiled program binaries through supported backend APIs. This is the main performance feature and is not implemented yet.
