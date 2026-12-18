@@ -70,8 +70,9 @@ Install the JDK required by the target and a compatible Gradle installation. The
 | `clean.bat` | Clean the root project |
 | `scripts/build-all.bat` | Build every configured loader/version project |
 | `scripts/run-fabric-1.21.1.bat` | Launch Fabric 1.21.1 |
-| `scripts/run-fabric-26.4.bat` | Launch Fabric 26.4 |
-| `scripts/run-neoforge-26.4.bat` | Launch NeoForge 26.4 |
+| `scripts/run-fabric-26.1.2.bat`, `run-fabric-26.2.bat`, `run-fabric-26.3.bat`, `run-fabric-26.4.bat` | Launch the Fabric 26.x development clients |
+| `scripts/run-neoforge-1.21.1.bat` | Launch NeoForge 1.21.1 |
+| `scripts/run-neoforge-26.1.2.bat`, `run-neoforge-26.2.bat`, `run-neoforge-26.3.bat`, `run-neoforge-26.4.bat` | Launch the NeoForge 26.x development clients |
 
 For multi-target builds, set `JAVA_HOME_21` and `JAVA_HOME_25` to the corresponding JDK installation directories before running `scripts/build-all.bat`. Scripts use a project-local `gradlew.bat` if one is present; otherwise they use the installed `gradle` command.
 
