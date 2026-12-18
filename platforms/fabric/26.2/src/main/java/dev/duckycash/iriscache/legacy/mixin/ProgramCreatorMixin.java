@@ -17,12 +17,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Iris 1.11 legacy program-builder integration. Shader objects have already
  * compiled at this point, so a hit avoids program linking (not shader compilation).
  */
-@Mixin(targets = "net.irisshaders.iris.gl.shader.ProgramCreator")
+@Mixin(targets = "net.irisshaders.iris.gl.shader.ProgramCreator", remap = false)
 abstract class ProgramCreatorMixin {
     @Unique private static final ThreadLocal<String> iriscache$key = new ThreadLocal<>();
     @Unique private static final ThreadLocal<Boolean> iriscache$restored = ThreadLocal.withInitial(() -> false);
 
     @Redirect(
+            remap = false,
             method = "create",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;glCreateProgram()I")
     )
@@ -37,6 +38,7 @@ abstract class ProgramCreatorMixin {
     }
 
     @Redirect(
+            remap = false,
             method = "create",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;glAttachShader(II)V")
     )
@@ -45,6 +47,7 @@ abstract class ProgramCreatorMixin {
     }
 
     @Redirect(
+            remap = false,
             method = "create",
             at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;glLinkProgram(I)V")
     )
@@ -55,6 +58,7 @@ abstract class ProgramCreatorMixin {
     }
 
     @Redirect(
+            remap = false,
             method = "create",
             at = @At(value = "INVOKE", target = "Lnet/irisshaders/iris/gl/IrisRenderSystem;detachShader(II)V")
     )
@@ -62,7 +66,7 @@ abstract class ProgramCreatorMixin {
         if (!iriscache$restored.get()) GL20C.glDetachShader(program, shader);
     }
 
-    @Inject(method = "create", at = @At("RETURN"))
+    @Inject(method = "create", at = @At("RETURN"), remap = false)
     private static void iriscache$clearThreadState(String name, @Coerce Object[] shaders,
                                                     CallbackInfoReturnable<Integer> cir) {
         iriscache$key.remove();
