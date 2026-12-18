@@ -55,8 +55,11 @@ public final class OpenGlProgramBinaryCache {
             binary.put(payload).flip();
 
             GL41C.glProgramBinary(program, binaryFormat, binary);
-            return GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE;
+            boolean restored = GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE;
+            if (!restored) cache.invalidate(key);
+            return restored;
         } catch (IOException | RuntimeException failure) {
+            try { cache.invalidate(key); } catch (IOException ignored) { }
             return false;
         }
     }
