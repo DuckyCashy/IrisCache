@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.duckycash.iriscache.legacy.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "iriscache.refmap.json",
+  "client": [
+    "GlShaderMixin",
+    "ProgramCreatorMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
