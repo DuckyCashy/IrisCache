@@ -7,7 +7,7 @@ This table tracks development status, not aspirational compatibility claims.
 | 1.21.1 | Existing development baseline | Fabric-compatible path documented; test pending | Initial adapter added; build not verified |
 | 1.21.x (other releases) | Version-specific port required | Version-specific port required | Version-specific port required |
 | 26.1–26.3 | New rendering/toolchain line required | Verify Iris/loader availability per release | New rendering/toolchain line required |
-| 26.4 | Dedicated build profile added; build not verified | No compatible Iris + Quilt target verified yet | Dedicated build profile added; build not verified |
+| 26.4 | OpenGL 4.1 Iris 1.12.5+ mixin added; build and in-game validation pending | No compatible Iris + Quilt target verified yet | Initial adapter only; no Iris shader hook yet |
 
 ## Release rule
 
@@ -25,4 +25,4 @@ Iris lists Fabric, NeoForge, and Quilt among its supported platforms, but availa
 
 ## Current status
 
-The shared cache runtime has been extracted from the Fabric entrypoint. This is the first migration step; it does not mean the Quilt or NeoForge adapters, all Minecraft version ports, or shader compilation hooks are complete.
+The shared cache runtime now validates stored program payloads with a checksum and removes corrupt entries as cache misses. The Fabric 26.4 profile includes an OpenGL 4.1 program-binary hook for Iris 1.12.5+. Its first clean build and live-game behavior still need validation. Other loader/version profiles do not yet have equivalent shader hooks.
