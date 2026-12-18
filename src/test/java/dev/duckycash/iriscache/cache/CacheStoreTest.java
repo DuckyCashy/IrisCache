@@ -88,7 +88,7 @@ class CacheStoreTest {
     void ignoresEmptyPayloadsAndBlankKeys() throws IOException {
         CacheStore store = newStore();
         store.put("empty", new byte[0]);
-        store.put("blank-key", new byte[] {1});
+        store.put("", new byte[] {1});
         assertNull(store.get("empty"));
         assertNull(store.get(""));
         assertEquals(0, store.entryCount());
