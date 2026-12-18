@@ -1,0 +1,91 @@
+package dev.duckycash.iriscache.cache.opengl;
+
+import dev.duckycash.iriscache.CacheRuntime;
+import dev.duckycash.iriscache.cache.CacheStore;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL20C;
+import org.lwjgl.opengl.GL41C;
+
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
+
+/**
+ * OpenGL 4.1 program-binary persistence. All methods must be called on the
+ * render thread while the owning OpenGL context is current.
+ */
+public final class OpenGlProgramBinaryCache {
+    private static final int FORMAT_HEADER_BYTES = Integer.BYTES;
+    private static final int MAX_BINARY_BYTES = 256 * 1024 * 1024;
+
+    private OpenGlProgramBinaryCache() { }
+
+    public static boolean isSupported() {
+        try {
+            return GL.getCapabilities().OpenGL41;
+        } catch (IllegalStateException noCurrentContext) {
+            return false;
+        }
+    }
+
+    /** Must be called after glCreateProgram and before the program is linked. */
+    public static void makeBinaryRetrievable(int program) {
+        if (isSupported()) {
+            GL41C.glProgramParameteri(program, GL41C.GL_PROGRAM_BINARY_RETRIEVABLE_HINT, GL11C.GL_TRUE);
+        }
+    }
+
+    /**
+     * Attempts to load a cached executable into an already-created program.
+     * A false result means the caller must perform normal shader compilation/linking.
+     */
+    public static boolean restore(int program, String key) {
+        CacheStore cache = CacheRuntime.cache();
+        if (cache == null || key == null || !isSupported()) return false;
+
+        try {
+            byte[] encoded = cache.get(key);
+            if (encoded == null || encoded.length <= FORMAT_HEADER_BYTES) return false;
+
+            ByteBuffer payload = ByteBuffer.wrap(encoded);
+            int binaryFormat = payload.getInt();
+            ByteBuffer binary = BufferUtils.createByteBuffer(payload.remaining());
+            binary.put(payload).flip();
+
+            GL41C.glProgramBinary(program, binaryFormat, binary);
+            return GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE;
+        } catch (IOException | RuntimeException failure) {
+            return false;
+        }
+    }
+
+    /** Saves a successfully linked program. A failed cache write never fails shader loading. */
+    public static void store(int program, String key) {
+        CacheStore cache = CacheRuntime.cache();
+        if (cache == null || key == null || !isSupported()) return;
+        if (GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) != GL11C.GL_TRUE) return;
+
+        try {
+            int binaryLength = GL20C.glGetProgrami(program, GL41C.GL_PROGRAM_BINARY_LENGTH);
+            if (binaryLength <= 0 || binaryLength > MAX_BINARY_BYTES) return;
+
+            ByteBuffer binary = BufferUtils.createByteBuffer(binaryLength);
+            IntBuffer written = BufferUtils.createIntBuffer(1);
+            IntBuffer format = BufferUtils.createIntBuffer(1);
+            GL41C.glGetProgramBinary(program, written, format, binary);
+
+            int actualLength = written.get(0);
+            if (actualLength <= 0 || actualLength > binaryLength) return;
+
+            binary.limit(actualLength);
+            ByteBuffer encoded = ByteBuffer.allocate(FORMAT_HEADER_BYTES + actualLength);
+            encoded.putInt(format.get(0));
+            encoded.put(binary);
+            cache.put(key, encoded.array());
+        } catch (IOException | RuntimeException ignored) {
+            // Disk-cache failures must never interrupt Iris' normal shader pipeline.
+        }
+    }
+}
