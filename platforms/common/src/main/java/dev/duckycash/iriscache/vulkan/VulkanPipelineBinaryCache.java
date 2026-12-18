@@ -53,7 +53,7 @@ public final class VulkanPipelineBinaryCache {
                 }
             } catch (IOException | RuntimeException failure) {
                 try { cache.invalidate(key); } catch (IOException ignored) { }
-                createInfo.initialDataSize(0).pInitialData((ByteBuffer) null);
+                createInfo.pInitialData((ByteBuffer) null);
             }
         }
 
