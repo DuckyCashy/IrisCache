@@ -29,3 +29,6 @@ type="required"
 versionRange="[1.8.8,)"
 ordering="AFTER"
 side="CLIENT"
+
+[[mixins]]
+config="iriscache.mixins.json"
