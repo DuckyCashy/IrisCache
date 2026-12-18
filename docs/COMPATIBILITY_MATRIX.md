@@ -4,10 +4,12 @@ This table tracks development status, not aspirational compatibility claims.
 
 | Minecraft | Fabric | Quilt | NeoForge |
 | --- | --- | --- | --- |
-| 1.21.1 | Existing development baseline | Fabric-compatible path documented; test pending | Initial adapter added; build not verified |
+| 1.21.1 | Iris 1.8.8 legacy program-link cache hook added; build and game test pending | Uses Fabric artifact path; game test pending | Iris 1.8.8 legacy program-link cache hook added; build and game test pending |
 | 1.21.x (other releases) | Version-specific port required | Version-specific port required | Version-specific port required |
-| 26.1–26.3 | New rendering/toolchain line required | Verify Iris/loader availability per release | New rendering/toolchain line required |
-| 26.4 | OpenGL 4.1 Iris 1.12.5+ mixin added; build and in-game validation pending | No compatible Iris + Quilt target verified yet | Initial adapter only; no Iris shader hook yet |
+| 26.1.2 | Iris 1.11.4 legacy program-link cache hook added; build and game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; build and game test pending |
+| 26.2 | Iris 1.11.4 legacy program-link cache hook added; build and game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; build and game test pending |
+| 26.3 | Iris 1.12.3 compile/link cache hook added; build and game test pending | No verified Iris + Quilt target | Iris 1.12.3 compile/link cache hook added; build and game test pending |
+| 26.4 | Iris 1.12.5+ compile/link cache hook added; build and game test pending | No compatible Iris + Quilt target verified yet | Iris 1.12.5+ compile/link cache hook added; build and game test pending |
 
 ## Release rule
 
@@ -25,4 +27,4 @@ Iris lists Fabric, NeoForge, and Quilt among its supported platforms, but availa
 
 ## Current status
 
-The shared cache runtime now validates stored program payloads with a checksum and removes corrupt entries as cache misses. The Fabric 26.4 profile includes an OpenGL 4.1 program-binary hook for Iris 1.12.5+. Its first clean build and live-game behavior still need validation. Other loader/version profiles do not yet have equivalent shader hooks.
+The shared cache runtime validates stored program payloads with a checksum and removes corrupt entries as cache misses. Legacy Iris program builders in 1.21.1, 26.1.2, and 26.2 now skip linking on a cache hit. Iris 1.12's newer OpenGL path in 26.3 and 26.4 skips shader compilation and linking on a hit. All hooks still need clean CI and live-game validation. Vulkan pipeline caching remains unimplemented.
