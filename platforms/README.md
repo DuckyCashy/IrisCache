@@ -8,6 +8,9 @@ Each loader/version line has an independent Gradle project. All projects compile
 | NeoForge 1.21.1 | `neoforge/1.21.1` | Initial loader adapter added; build not yet verified |
 | Quilt 1.21.1 | Fabric-compatible artifact | Compatibility path documented; runtime testing still required |
 | Fabric 26.4.x | `fabric/26.4` | Dedicated Java 25 / Loom 1.19 build profile added; build not yet verified |
+| NeoForge 26.1.2 | `neoforge/26.1.2` | Dedicated build profile added; build not yet verified |
+| NeoForge 26.2 | `neoforge/26.2` | Dedicated build profile added; build not yet verified |
+| NeoForge 26.3 | `neoforge/26.3` | Dedicated build profile added; build not yet verified |
 | NeoForge 26.4.x | `neoforge/26.4` | Dedicated Java 25 / ModDevGradle build profile added; build not yet verified |
 | Quilt 26.4.x | — | Waiting for a compatible Iris + Quilt release to validate |
 
