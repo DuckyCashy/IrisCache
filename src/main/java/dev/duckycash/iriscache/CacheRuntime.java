@@ -14,8 +14,8 @@ import java.nio.file.Path;
  * across Fabric, Quilt, and NeoForge.
  */
 public final class CacheRuntime {
-    private static CacheConfig config;
-    private static CacheStore cache;
+    private static volatile CacheConfig config;
+    private static volatile CacheStore cache;
 
     private CacheRuntime() { }
 
