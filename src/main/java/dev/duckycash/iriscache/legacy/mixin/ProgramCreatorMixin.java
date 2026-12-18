@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "net.irisshaders.iris.gl.shader.ProgramCreator")
+@Mixin(targets = "net.irisshaders.iris.gl.shader.ProgramCreator", remap = false)
 abstract class ProgramCreatorMixin {
     @Unique private static final ThreadLocal<String> iriscache$key = new ThreadLocal<>();
     @Unique private static final ThreadLocal<Boolean> iriscache$restored = ThreadLocal.withInitial(() -> false);
@@ -45,7 +45,7 @@ abstract class ProgramCreatorMixin {
         if (!iriscache$restored.get()) GL20C.glDetachShader(program, shader);
     }
 
-    @Inject(method = "create", at = @At("RETURN"))
+    @Inject(method = "create", at = @At("RETURN"), remap = false)
     private static void iriscache$clearThreadState(String name, @Coerce Object[] shaders,
                                                     CallbackInfoReturnable<Integer> cir) {
         iriscache$key.remove();
