@@ -18,11 +18,12 @@ import java.lang.reflect.Method;
 import java.nio.LongBuffer;
 
 /** Persists Iris' VulkanDevice pipeline cache across game launches. */
-@Mixin(targets = "com.mojang.renderpearl.backend.vulkan.VulkanDevice")
+@Mixin(targets = "com.mojang.renderpearl.backend.vulkan.VulkanDevice", remap = false)
 abstract class VulkanDeviceMixin {
-    @Shadow public abstract VkDevice vkDevice();
+    @Shadow(remap = false) public abstract VkDevice vkDevice();
 
     @Redirect(
+            remap = false,
             method = "<init>",
             at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VK10;vkCreatePipelineCache(Lorg/lwjgl/vulkan/VkDevice;Lorg/lwjgl/vulkan/VkPipelineCacheCreateInfo;Lorg/lwjgl/vulkan/VkAllocationCallbacks;Ljava/nio/LongBuffer;)I")
     )
@@ -31,7 +32,7 @@ abstract class VulkanDeviceMixin {
         return VulkanPipelineBinaryCache.create(device, createInfo, allocator, handle, iriscache$key());
     }
 
-    @Inject(method = "close", at = @At("HEAD"))
+    @Inject(method = "close", at = @At("HEAD"), remap = false)
     private void iriscache$savePipelineCache(CallbackInfo ci) {
         try {
             Method accessor = this.getClass().getMethod("iris$getPipelineCache");
