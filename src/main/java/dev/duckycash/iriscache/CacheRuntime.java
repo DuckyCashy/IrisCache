@@ -1,0 +1,39 @@
+package dev.duckycash.iriscache;
+
+import dev.duckycash.iriscache.cache.CacheStore;
+import dev.duckycash.iriscache.config.CacheConfig;
+
+import java.io.IOException;
+import java.nio.file.Path;
+
+/**
+ * Loader-neutral lifecycle for IrisCache.
+ *
+ * Loader entrypoints should only resolve the game/config directories and call
+ * {@link #initialize(Path, Path)}. This keeps disk-cache behavior identical
+ * across Fabric, Quilt, and NeoForge.
+ */
+public final class CacheRuntime {
+    private static CacheConfig config;
+    private static CacheStore cache;
+
+    private CacheRuntime() { }
+
+    public static synchronized void initialize(Path configDirectory, Path gameDirectory) throws IOException {
+        if (cache != null) return;
+
+        CacheConfig loadedConfig = CacheConfig.load(configDirectory.resolve("iriscache.properties"));
+        CacheStore loadedCache = new CacheStore(gameDirectory.resolve(".iriscache"), loadedConfig);
+        CacheStore.CleanupResult result = loadedCache.cleanup();
+
+        config = loadedConfig;
+        cache = loadedCache;
+
+        IrisCacheLog.info("Initialized: {} entries removed, {} bytes reclaimed",
+                result.removedEntries(), result.reclaimedBytes());
+    }
+
+    public static CacheConfig config() { return config; }
+    public static CacheStore cache() { return cache; }
+    public static boolean isInitialized() { return cache != null; }
+}
