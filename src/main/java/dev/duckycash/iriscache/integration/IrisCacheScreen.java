@@ -2,6 +2,7 @@ package dev.duckycash.iriscache.integration;
 
 import dev.duckycash.iriscache.IrisCacheClient;
 import dev.duckycash.iriscache.config.CacheConfig;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -53,7 +54,7 @@ public final class IrisCacheScreen extends Screen {
                 status = "Cache cleared.";
             } catch (IOException exception) { status = "Could not clear cache: " + exception.getMessage(); }
         }).dimensions(left, top + 110, 200, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Done"), button -> this.minecraft.setScreen(parent))
+        addDrawableChild(ButtonWidget.builder(Text.literal("Done"), button -> MinecraftClient.getInstance().setScreen(parent))
                 .dimensions(left, this.height - 40, 200, 20).build());
     }
 
