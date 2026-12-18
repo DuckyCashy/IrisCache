@@ -1,0 +1,47 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+group = 'dev.duckycash.iriscache'
+version = project.mod_version
+
+base {
+    archivesName = 'iriscache-neoforge-26.2'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../../../src/main/java']
+            exclude 'dev/duckycash/iriscache/IrisCacheClient.java'
+            exclude 'dev/duckycash/iriscache/integration/**'
+        }
+        resources.srcDir 'src/main/resources'
+    }
+}
+
+neoForge {
+    version = project.neoforge_version
+
+    runs {
+        client {
+            client()
+        }
+    }
+
+    mods {
+        iriscache {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
