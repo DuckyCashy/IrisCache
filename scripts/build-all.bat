@@ -4,6 +4,15 @@ set "ROOT=%~dp0.."
 for %%I in ("%ROOT%") do set "ROOT=%%~fI"
 set "FAILED=0"
 
+if not defined JAVA_HOME_21 (
+  echo [IrisCache] Set JAVA_HOME_21 to your JDK 21 folder first.
+  exit /b 1
+)
+if not defined JAVA_HOME_25 (
+  echo [IrisCache] Set JAVA_HOME_25 to your JDK 25 folder first.
+  exit /b 1
+)
+
 call :build "%ROOT%" "Java 21 / Fabric 1.21.1" "JAVA_HOME_21"
 call :build "%ROOT%\platforms\neoforge\1.21.1" "Java 21 / NeoForge 1.21.1" "JAVA_HOME_21"
 call :build "%ROOT%\platforms\fabric\26.1.2" "Java 25 / Fabric 26.1.2" "JAVA_HOME_25"
