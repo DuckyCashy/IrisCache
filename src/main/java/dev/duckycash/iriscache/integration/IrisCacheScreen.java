@@ -81,6 +81,18 @@ public final class IrisCacheScreen extends Screen {
         renderBackground(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, this.height / 4 - 28, 0xFFFFFF);
+        try {
+            if (IrisCacheClient.cache() != null) {
+                int entries = IrisCacheClient.cache().entryCount();
+                double sizeMb = IrisCacheClient.cache().sizeBytes() / (1024.0 * 1024.0);
+                context.drawCenteredTextWithShadow(this.textRenderer,
+                        Text.literal("Cached entries: " + entries + "  |  Disk usage: " + String.format(java.util.Locale.ROOT, "%.1f MB", sizeMb)),
+                        this.width / 2, this.height / 4 + 142, 0xAAAAAA);
+            }
+        } catch (IOException exception) {
+            context.drawCenteredTextWithShadow(this.textRenderer,
+                    Text.literal("Cache statistics unavailable"), this.width / 2, this.height / 4 + 142, 0xAAAAAA);
+        }
         if (!status.isEmpty()) context.drawCenteredTextWithShadow(this.textRenderer, status, this.width / 2, this.height - 58, 0xAAAAAA);
     }
 }
