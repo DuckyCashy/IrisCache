@@ -3,19 +3,36 @@ package dev.duckycash.iriscache.cache;
 import dev.duckycash.iriscache.config.CacheConfig;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HexFormat;
-import java.util.Properties;
+import java.util.List;
 import java.util.stream.Stream;
 
-/** A crash-tolerant disk store for opaque, driver-specific compiled program binaries. */
+/**
+ * Crash-tolerant disk storage for opaque, driver-specific program binaries.
+ *
+ * Each entry has a small versioned header and SHA-256 payload checksum. Cache
+ * corruption is treated as a miss so Iris can always fall back to compilation.
+ */
 public final class CacheStore {
+    private static final int MAGIC = 0x49525343; // IRSC
+    private static final byte FORMAT_VERSION = 1;
+    private static final int CHECKSUM_BYTES = 32;
+    private static final int HEADER_BYTES = Integer.BYTES + 1 + Integer.BYTES + CHECKSUM_BYTES;
+    private static final long MAX_ENTRY_BYTES = 256L * 1024L * 1024L;
+
     private final Path directory;
     private final CacheConfig config;
 
@@ -25,76 +42,185 @@ public final class CacheStore {
         Files.createDirectories(directory);
     }
 
+    /**
+     * Returns a verified binary, or null for a cache miss/corrupt entry.
+     * Corrupt and unsupported entries are deleted rather than passed to a driver.
+     */
     public synchronized byte[] get(String cacheKey) throws IOException {
-        if (!config.enabled()) return null;
-        Path binary = binaryPath(cacheKey);
-        if (!Files.isRegularFile(binary)) return null;
-        byte[] bytes = Files.readAllBytes(binary);
-        Files.setLastModifiedTime(binary, java.nio.file.attribute.FileTime.from(Instant.now()));
-        return bytes;
+        if (!config.enabled() || cacheKey == null || cacheKey.isBlank()) return null;
+        Path file = binaryPath(cacheKey);
+        if (!Files.isRegularFile(file)) return null;
+
+        try {
+            long fileSize = Files.size(file);
+            if (fileSize < HEADER_BYTES || fileSize > MAX_ENTRY_BYTES + HEADER_BYTES) {
+                Files.deleteIfExists(file);
+                return null;
+            }
+
+            byte[] encoded = Files.readAllBytes(file);
+            ByteBuffer header = ByteBuffer.wrap(encoded);
+            if (header.getInt() != MAGIC || header.get() != FORMAT_VERSION) {
+                Files.deleteIfExists(file);
+                return null;
+            }
+
+            int payloadLength = header.getInt();
+            if (payloadLength <= 0 || payloadLength > MAX_ENTRY_BYTES
+                    || payloadLength != encoded.length - HEADER_BYTES) {
+                Files.deleteIfExists(file);
+                return null;
+            }
+
+            byte[] expectedChecksum = new byte[CHECKSUM_BYTES];
+            header.get(expectedChecksum);
+            byte[] payload = new byte[payloadLength];
+            header.get(payload);
+            if (!MessageDigest.isEqual(expectedChecksum, sha256(payload))) {
+                Files.deleteIfExists(file);
+                return null;
+            }
+
+            Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.from(Instant.now()));
+            return payload;
+        } catch (RuntimeException malformedEntry) {
+            Files.deleteIfExists(file);
+            return null;
+        }
     }
 
+    /**
+     * Writes a complete entry atomically. Empty and oversized payloads are ignored.
+     * Size/expiration cleanup runs after each successful write when enabled.
+     */
     public synchronized void put(String cacheKey, byte[] binary) throws IOException {
-        if (!config.enabled() || binary == null || binary.length == 0) return;
+        if (!config.enabled() || cacheKey == null || cacheKey.isBlank()
+                || binary == null || binary.length == 0 || binary.length > MAX_ENTRY_BYTES) return;
+
         Files.createDirectories(directory);
         Path target = binaryPath(cacheKey);
         Path temporary = Files.createTempFile(directory, "write-", ".tmp");
         try {
-            Files.write(temporary, binary);
-            try { Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
-            catch (IOException unsupported) { Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING); }
-        } finally { Files.deleteIfExists(temporary); }
+            ByteBuffer encoded = ByteBuffer.allocate(HEADER_BYTES + binary.length);
+            encoded.putInt(MAGIC);
+            encoded.put(FORMAT_VERSION);
+            encoded.putInt(binary.length);
+            encoded.put(sha256(binary));
+            encoded.put(binary);
+            encoded.flip();
+
+            try (FileChannel channel = FileChannel.open(temporary, StandardOpenOption.WRITE,
+                    StandardOpenOption.TRUNCATE_EXISTING)) {
+                while (encoded.hasRemaining()) channel.write(encoded);
+                channel.force(true);
+            }
+
+            try {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException unsupported) {
+                Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } finally {
+            Files.deleteIfExists(temporary);
+        }
+
+        if (config.automaticCleanup()) cleanup();
     }
 
+    /** Removes expired entries, abandoned temporary files, and least-recently-used entries over the size cap. */
     public synchronized CleanupResult cleanup() throws IOException {
         if (!config.automaticCleanup()) return new CleanupResult(0, 0);
+
         long now = System.currentTimeMillis();
         long expirationMillis = Duration.ofDays(config.expirationDays()).toMillis();
         long maxBytes = config.maxCacheSizeMb() * 1024L * 1024L;
-        long total = 0;
-        int removed = 0;
-        long reclaimed = 0;
+        long totalBytes = 0;
+        int removedEntries = 0;
+        long reclaimedBytes = 0;
+        List<Path> binaries = new ArrayList<>();
+
         try (Stream<Path> files = Files.list(directory)) {
             for (Path file : files.filter(Files::isRegularFile).toList()) {
+                String name = file.getFileName().toString();
                 long size = Files.size(file);
-                total += size;
-                long age = now - Files.getLastModifiedTime(file).toMillis();
-                if ((config.expirationDays() > 0 && age >= expirationMillis) || file.getFileName().toString().endsWith(".tmp")) {
-                    Files.deleteIfExists(file); removed++; reclaimed += size; total -= size;
+                if (name.endsWith(".tmp") || name.startsWith("write-")) {
+                    Files.deleteIfExists(file);
+                    reclaimedBytes += size;
+                    continue;
+                }
+                if (!name.endsWith(".bin")) continue;
+
+                long age = Math.max(0L, now - Files.getLastModifiedTime(file).toMillis());
+                if (config.expirationDays() > 0 && age >= expirationMillis) {
+                    Files.deleteIfExists(file);
+                    removedEntries++;
+                    reclaimedBytes += size;
+                    continue;
+                }
+                totalBytes += size;
+                binaries.add(file);
+            }
+        }
+
+        if (totalBytes > maxBytes) {
+            binaries.sort(Comparator.comparingLong(CacheStore::lastModified));
+            for (Path file : binaries) {
+                if (totalBytes <= maxBytes) break;
+                long size = Files.size(file);
+                if (Files.deleteIfExists(file)) {
+                    totalBytes -= size;
+                    reclaimedBytes += size;
+                    removedEntries++;
                 }
             }
         }
-        if (total > maxBytes) {
-            try (Stream<Path> files = Files.list(directory)) {
-                for (Path file : files.filter(Files::isRegularFile).sorted((a, b) -> {
-                    try { return Files.getLastModifiedTime(a).compareTo(Files.getLastModifiedTime(b)); }
-                    catch (IOException exception) { return 0; }
-                }).toList()) {
-                    if (total <= maxBytes) break;
-                    long size = Files.size(file);
-                    Files.deleteIfExists(file); total -= size; reclaimed += size; removed++;
-                }
-            }
-        }
-        return new CleanupResult(removed, reclaimed);
+
+        return new CleanupResult(removedEntries, reclaimedBytes);
     }
 
     public synchronized long sizeBytes() throws IOException {
-        try (Stream<Path> files = Files.list(directory)) { return files.filter(Files::isRegularFile).mapToLong(path -> { try { return Files.size(path); } catch (IOException ignored) { return 0; } }).sum(); }
+        try (Stream<Path> files = Files.list(directory)) {
+            return files.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".bin"))
+                    .mapToLong(CacheStore::fileSize)
+                    .sum();
+        }
     }
 
     public synchronized int entryCount() throws IOException {
-        try (Stream<Path> files = Files.list(directory)) { return (int) files.filter(path -> path.getFileName().toString().endsWith(".bin")).count(); }
+        try (Stream<Path> files = Files.list(directory)) {
+            return (int) files.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().endsWith(".bin"))
+                    .count();
+        }
     }
 
     public synchronized void clear() throws IOException {
-        try (Stream<Path> files = Files.list(directory)) { for (Path file : files.filter(Files::isRegularFile).toList()) Files.deleteIfExists(file); }
+        try (Stream<Path> files = Files.list(directory)) {
+            for (Path file : files.filter(Files::isRegularFile).toList()) Files.deleteIfExists(file);
+        }
     }
 
-    private Path binaryPath(String key) { return directory.resolve(sha256(key) + ".bin"); }
-    private static String sha256(String value) {
-        try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8))); }
-        catch (NoSuchAlgorithmException exception) { throw new IllegalStateException(exception); }
+    private Path binaryPath(String key) {
+        return directory.resolve(HexFormat.of().formatHex(sha256(key.getBytes(java.nio.charset.StandardCharsets.UTF_8))) + ".bin");
+    }
+
+    private static byte[] sha256(byte[] value) {
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(value);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is unavailable", exception);
+        }
+    }
+
+    private static long lastModified(Path file) {
+        try { return Files.getLastModifiedTime(file).toMillis(); }
+        catch (IOException ignored) { return Long.MIN_VALUE; }
+    }
+
+    private static long fileSize(Path file) {
+        try { return Files.size(file); }
+        catch (IOException ignored) { return 0L; }
     }
 
     public record CleanupResult(int removedEntries, long reclaimedBytes) { }
