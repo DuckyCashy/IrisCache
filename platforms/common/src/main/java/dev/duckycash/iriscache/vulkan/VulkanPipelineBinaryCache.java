@@ -37,7 +37,7 @@ public final class VulkanPipelineBinaryCache {
                 if (saved != null && saved.length > 0 && saved.length <= MAX_CACHE_BYTES) {
                     ByteBuffer initialData = BufferUtils.createByteBuffer(saved.length);
                     initialData.put(saved).flip();
-                    createInfo.pInitialData(initialData);
+                    createInfo.set(createInfo.sType(), createInfo.pNext(), createInfo.flags(), initialData);
 
                     int result = VK10.vkCreatePipelineCache(device, createInfo, allocator, outputHandle);
                     if (result == VK10.VK_SUCCESS) {
@@ -49,7 +49,7 @@ public final class VulkanPipelineBinaryCache {
 
                     // Vulkan rejects cache data from incompatible devices/drivers.
                     cache.invalidate(key);
-                    createInfo.pInitialData((ByteBuffer) null);
+                    createInfo.set(createInfo.sType(), createInfo.pNext(), createInfo.flags(), null);
                 }
             } catch (IOException | RuntimeException failure) {
                 try { cache.invalidate(key); } catch (IOException ignored) { }
