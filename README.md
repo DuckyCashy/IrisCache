@@ -82,7 +82,7 @@ Include the Minecraft version and loader, Iris/Sodium/shader-pack versions, GPU 
 
 ## Project status
 
-IrisCache is **experimental and not feature-complete**. The OpenGL and Vulkan cache hooks and disk store are implemented for the configured Fabric and NeoForge targets. Clean CI builds are being checked; live-game testing is still required before any combination is marked supported. A successful Gradle build does not mean the shader cache is active.
+IrisCache is **experimental and not feature-complete**. The OpenGL and Vulkan cache hooks and disk store are implemented for the configured Fabric and NeoForge targets. The configured Fabric and NeoForge build matrix passes in GitHub Actions. Live-game testing is still required before any combination is marked supported. A successful Gradle build does not mean the shader cache is active.
 
 ## License
 
