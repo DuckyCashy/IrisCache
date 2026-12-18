@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.duckycash.iriscache.neoforge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "refmap": "iriscache.refmap.json",
+  "client": [
+    "GlShaderBindingsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
