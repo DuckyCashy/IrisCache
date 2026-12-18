@@ -81,7 +81,7 @@ abstract class GlShaderBindingsMixin {
             String vendor = GL11C.glGetString(GL11C.GL_VENDOR);
             String renderer = GL11C.glGetString(GL11C.GL_RENDERER);
             String driver = GL11C.glGetString(GL11C.GL_VERSION)
-                    + "|" + GL11C.glGetString(GL11C.GL_SHADING_LANGUAGE_VERSION);
+                    + "|" + GL11C.glGetString(org.lwjgl.opengl.GL20C.GL_SHADING_LANGUAGE_VERSION);
 
             return new ProgramCacheKey(vertex, fragment,
                     (geometry == null ? "" : geometry) + otherStages,
