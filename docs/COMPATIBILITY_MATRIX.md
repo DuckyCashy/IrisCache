@@ -4,12 +4,12 @@ This table tracks development status, not aspirational compatibility claims.
 
 | Minecraft | Fabric | Quilt | NeoForge |
 | --- | --- | --- | --- |
-| 1.21.1 | Iris 1.8.8 legacy program-link cache hook added; build and game test pending | Uses Fabric artifact path; game test pending | Iris 1.8.8 legacy program-link cache hook added; build and game test pending |
+| 1.21.1 | Iris 1.8.8 legacy program-link cache hook added; CI build passed; game test pending | Uses Fabric artifact path; game test pending | Iris 1.8.8 legacy program-link cache hook added; CI build passed; game test pending |
 | 1.21.x (other releases) | Version-specific port required | Version-specific port required | Version-specific port required |
-| 26.1.2 | Iris 1.11.4 legacy program-link cache hook added; build and game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; build and game test pending |
-| 26.2 | Iris 1.11.4 legacy program-link cache hook added; build and game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; build and game test pending |
-| 26.3 | Iris 1.12.3 OpenGL compile/link + Vulkan pipeline-cache hooks added; build and game test pending | No verified Iris + Quilt target | Iris 1.12.3 OpenGL compile/link + Vulkan pipeline-cache hooks added; build and game test pending |
-| 26.4 | Iris 1.12.5+ OpenGL compile/link + Vulkan pipeline-cache hooks added; build and game test pending | No compatible Iris + Quilt target verified yet | Iris 1.12.5+ OpenGL compile/link + Vulkan pipeline-cache hooks added; build and game test pending |
+| 26.1.2 | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending |
+| 26.2 | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending |
+| 26.3 | Iris 1.12.3 OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending | No verified Iris + Quilt target | Iris 1.12.3 OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending |
+| 26.4 | Iris 1.12.5+ OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending | No compatible Iris + Quilt target verified yet | Iris 1.12.5+ OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending |
 
 ## Release rule
 
@@ -27,4 +27,4 @@ Iris lists Fabric, NeoForge, and Quilt among its supported platforms, but availa
 
 ## Current status
 
-The shared cache runtime validates stored program payloads with a checksum and removes corrupt entries as cache misses. Legacy Iris program builders in 1.21.1, 26.1.2, and 26.2 skip linking on a cache hit. Iris 1.12's newer OpenGL path in 26.3 and 26.4 skips shader compilation and linking on a hit. Iris 1.12's Vulkan device pipeline cache is persisted on 26.3 and 26.4. All hooks still need clean CI and live-game validation.
+The shared cache runtime validates stored program payloads with a checksum and removes corrupt entries as cache misses. Legacy Iris program builders in 1.21.1, 26.1.2, and 26.2 skip linking on a cache hit. Iris 1.12's newer OpenGL path in 26.3 and 26.4 skips shader compilation and linking on a hit. Iris 1.12's Vulkan device pipeline cache is persisted on 26.3 and 26.4. The configured Fabric and NeoForge builds pass in CI; all hooks still need live-game validation.
