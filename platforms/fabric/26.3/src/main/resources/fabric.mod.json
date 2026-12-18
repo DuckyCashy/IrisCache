@@ -12,6 +12,9 @@
   "entrypoints": {
     "client": [
       "dev.duckycash.iriscache.IrisCacheClient"
+    ],
+    "modmenu": [
+      "dev.duckycash.iriscache.integration.ModMenuIntegration"
     ]
   },
   "depends": {
