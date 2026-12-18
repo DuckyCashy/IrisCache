@@ -21,7 +21,6 @@ sourceSets {
             exclude 'dev/duckycash/iriscache/IrisCacheClient.java'
             exclude 'dev/duckycash/iriscache/integration/**'
         }
-        resources.srcDir 'src/main/resources'
     }
 }
 
