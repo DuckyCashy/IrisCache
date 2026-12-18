@@ -26,7 +26,6 @@ sourceSets {
             srcDirs = ['src/main/java', '../../../src/main/java']
             exclude 'dev/duckycash/iriscache/integration/**'
         }
-        resources.srcDir 'src/main/resources'
     }
 }
 
