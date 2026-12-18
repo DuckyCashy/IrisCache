@@ -85,6 +85,19 @@ class CacheStoreTest {
     }
 
     @Test
+    void invalidateRemovesOnlyTheSelectedEntry() throws IOException {
+        CacheStore store = newStore();
+        store.put("keep", new byte[] {1});
+        store.put("remove", new byte[] {2});
+
+        store.invalidate("remove");
+
+        assertNotNull(store.get("keep"));
+        assertNull(store.get("remove"));
+        assertEquals(1, store.entryCount());
+    }
+
+    @Test
     void ignoresEmptyPayloadsAndBlankKeys() throws IOException {
         CacheStore store = newStore();
         store.put("empty", new byte[0]);
