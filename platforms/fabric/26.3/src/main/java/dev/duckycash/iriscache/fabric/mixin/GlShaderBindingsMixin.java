@@ -17,7 +17,7 @@ import java.lang.reflect.Method;
 import java.util.Map;
 
 /**
- * Hooks the actual LWJGL GL20C calls made by Iris 1.12's GlShaderBindings.
+ * Hooks the RenderPearl GlStateManager calls made by Iris 1.12's GlShaderBindings.
  * The constructor receives (String name, PatchedShader input); capture those
  * arguments before the constructor creates its GL program.
  */
@@ -33,7 +33,7 @@ abstract class GlShaderBindingsMixin {
 
     @Redirect(
             method = "<init>",
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL20C;glCreateProgram()I"),
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glCreateProgram()I"),
             remap = false
     )
     private int iriscache$createProgram() {
@@ -45,7 +45,7 @@ abstract class GlShaderBindingsMixin {
 
     @Redirect(
             method = "<init>",
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL20C;glCompileShader(I)V"),
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glCompileShader(I)V"),
             remap = false
     )
     private void iriscache$compileShader(int shader) {
@@ -54,7 +54,7 @@ abstract class GlShaderBindingsMixin {
 
     @Redirect(
             method = "<init>",
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL20C;glAttachShader(II)V"),
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glAttachShader(II)V"),
             remap = false
     )
     private void iriscache$attachShader(int program, int shader) {
@@ -63,7 +63,7 @@ abstract class GlShaderBindingsMixin {
 
     @Redirect(
             method = "<init>",
-            at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL20C;glLinkProgram(I)V"),
+            at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/backend/opengl/GlStateManager;glLinkProgram(I)V"),
             remap = false
     )
     private void iriscache$linkProgram(int program) {
