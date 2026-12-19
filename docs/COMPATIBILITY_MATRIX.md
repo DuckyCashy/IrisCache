@@ -16,22 +16,23 @@ This matrix separates **directory coverage**, **build configuration**, and **run
 | 1.21.8 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
 | 1.21.9 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
 | 1.21.10 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.11 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.11 | Scaffold; version-specific port required | Gradle project + Quilt metadata; build/runtime validation pending | Scaffold; version-specific port required |
 | 26.1.2 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
 | 26.2 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
-| 26.3 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
-| 26.4 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
+| 26.3 | Gradle project exists; game test pending | Gradle project + Quilt metadata; build/runtime validation pending | Gradle project exists; game test pending |
+| 26.4 | Gradle project exists; game test pending | Gradle project + Quilt metadata; build/runtime validation pending | Gradle project exists; game test pending |
 
 ## Buildable project inventory
 
-Only these ten targets currently have Gradle projects and are included in the build matrix:
+These targets currently have Gradle projects and are included in the build matrix:
 
 - Fabric 1.21.1 (repository root).
 - NeoForge 1.21.1.
 - Fabric 26.1.2, 26.2, 26.3, and 26.4.
 - NeoForge 26.1.2, 26.2, 26.3, and 26.4.
+- Quilt 1.21.11, 26.3, and 26.4.
 
-All other cells above are tracking scaffolds. They are not buildable, do not produce JARs, and are not supported yet. Quilt needs a verified Quilt Loader + Iris dependency path for each version; it must not be represented as supported merely because Quilt can load some Fabric mods.
+All other cells above are tracking scaffolds. They are not buildable, do not produce JARs, and are not supported yet. The new Quilt projects are real build targets, but their CI and in-game runtime behavior still need verification; do not call them supported until the runtime checklist passes.
 
 ## Runtime support rule
 

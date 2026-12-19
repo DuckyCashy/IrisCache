@@ -1,0 +1,2 @@
+pluginManagement { repositories { maven { url = 'https://maven.fabricmc.net/' }; maven { url = 'https://maven.quiltmc.org/repository/release/' }; gradlePluginPortal(); mavenCentral() } }
+rootProject.name = 'IrisCache-Quilt-26.4.1'
