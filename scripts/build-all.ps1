@@ -41,9 +41,23 @@ function Find-Jdk([int]$Major) {
     foreach ($candidateJdkDirectory in ($candidates | Select-Object -Unique)) {
         $java = Join-Path $candidateJdkDirectory 'bin\java.exe'
         if (-not (Test-Path -LiteralPath $java)) { continue }
-        # Java writes version information to stderr. Invoke through cmd.exe so
-        # Windows PowerShell 5.1 does not promote that expected output to an error.
-        $versionText = (& $env:ComSpec /d /c ('"{0}" -version 2>&1' -f $java) | Out-String)
+        # Read both output streams through .NET. This avoids PowerShell 5.1
+        # treating Java's normal -version stderr output as a terminating error.
+        $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+        $startInfo.FileName = $java
+        $startInfo.Arguments = '-version'
+        $startInfo.UseShellExecute = $false
+        $startInfo.CreateNoWindow = $true
+        $startInfo.RedirectStandardOutput = $true
+        $startInfo.RedirectStandardError = $true
+        $process = New-Object System.Diagnostics.Process
+        $process.StartInfo = $startInfo
+        [void]$process.Start()
+        $stdout = $process.StandardOutput.ReadToEnd()
+        $stderr = $process.StandardError.ReadToEnd()
+        $process.WaitForExit()
+        $versionText = $stdout + "`n" + $stderr
+        $process.Dispose()
         if ($versionText -match 'version "?(\d+)' -and [int]$Matches[1] -eq $Major) {
             return $candidateJdkDirectory
         }
