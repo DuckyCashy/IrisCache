@@ -1,3 +1,4 @@
+# IrisCache multi-target build script. Keep variable names distinct from PowerShell automatic variables.
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $bootstrap = Join-Path $root '.gradle-bootstrap'
@@ -37,12 +38,12 @@ function Find-Jdk([int]$Major) {
             }
         }
     }
-    foreach ($jdkPath in ($candidates | Select-Object -Unique)) {
-        $java = Join-Path $jdkPath 'bin\java.exe'
+    foreach ($candidateJdkDirectory in ($candidates | Select-Object -Unique)) {
+        $java = Join-Path $candidateJdkDirectory 'bin\java.exe'
         if (-not (Test-Path -LiteralPath $java)) { continue }
         $versionText = (& $java -version 2>&1 | Out-String)
         if ($versionText -match 'version "?(\d+)' -and [int]$Matches[1] -eq $Major) {
-            return $jdkPath
+            return $candidateJdkDirectory
         }
     }
     throw "JDK $Major was not found. Install Oracle JDK $Major or Eclipse Temurin $Major."
