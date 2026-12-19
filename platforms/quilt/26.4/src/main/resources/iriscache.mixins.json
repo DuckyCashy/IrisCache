@@ -1,9 +1,0 @@
-{
-  "required": true,
-  "minVersion": "0.8",
-  "package": "dev.duckycash.iriscache.fabric",
-  "compatibilityLevel": "JAVA_25",
-  "refmap": "iriscache.refmap.json",
-  "client": ["mixin.GlShaderBindingsMixin", "vulkan.mixin.VulkanDeviceMixin"],
-  "injectors": {"defaultRequire": 1}
-}

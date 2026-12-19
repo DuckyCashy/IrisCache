@@ -4,23 +4,23 @@ This matrix separates **directory coverage**, **build configuration**, and **run
 
 ## Requested version matrix
 
-| Minecraft | Fabric | Quilt | NeoForge |
-| --- | --- | --- | --- |
-| 1.21.1 | Root Gradle project; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
-| 1.21.2 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.3 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.4 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.5 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.6 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.7 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.8 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.9 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.10 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
-| 1.21.11 | Scaffold; version-specific port required | Gradle project + Quilt metadata; build/runtime validation pending | Scaffold; version-specific port required |
-| 26.1.2 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
-| 26.2 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
-| 26.3 | Gradle project exists; game test pending | Gradle project + Quilt metadata; build/runtime validation pending | Gradle project exists; game test pending |
-| 26.4 | Gradle project exists; game test pending | Gradle project + Quilt metadata; build/runtime validation pending | Gradle project exists; game test pending |
+| Minecraft | Fabric | NeoForge |
+| --- | --- | --- |
+| 1.21.1 | Root Gradle project; game test pending | Gradle project exists; game test pending |
+| 1.21.2 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.3 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.4 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.5 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.6 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.7 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.8 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.9 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.10 | Scaffold; version-specific port required | Scaffold; version-specific port required |
+| 1.21.11 | Scaffold; version-specific port required | Gradle project exists; game test pending |
+| 26.1.2 | Gradle project exists; game test pending | Gradle project exists; game test pending |
+| 26.2 | Gradle project exists; game test pending | Gradle project exists; game test pending |
+| 26.3 | Gradle project exists; game test pending | Gradle project exists; game test pending |
+| 26.4 | Gradle project exists; game test pending | Gradle project exists; game test pending |
 
 ## Buildable project inventory
 
@@ -28,11 +28,12 @@ These targets currently have Gradle projects and are included in the build matri
 
 - Fabric 1.21.1 (repository root).
 - NeoForge 1.21.1.
+- Fabric 1.21.11.
+- NeoForge 1.21.11.
 - Fabric 26.1.2, 26.2, 26.3, and 26.4.
 - NeoForge 26.1.2, 26.2, 26.3, and 26.4.
-- Quilt 1.21.11, 26.3, and 26.4.
 
-All other cells above are tracking scaffolds. They are not buildable, do not produce JARs, and are not supported yet. The new Quilt projects are real build targets, but their CI and in-game runtime behavior still need verification; do not call them supported until the runtime checklist passes.
+All other cells above are tracking scaffolds. They are not buildable, do not produce JARs, and are not supported yet.
 
 ## Runtime support rule
 
@@ -56,4 +57,4 @@ The existing project profiles contain version-specific Iris hooks:
 
 ## Porting rule
 
-Do not copy a Mixin from one Minecraft/Iris version into another profile solely because the class names look similar. Confirm the exact Iris source, method descriptors, mappings, loader metadata, and toolchain first. Add a target to local/CI builds only when a complete Gradle project exists.
+Do not copy a Mixin from one Minecraft/Iris version into another profile solely because the class names look similar. Confirm the exact Iris source, method descriptors, mappings, and toolchain first. Add a target to local/CI builds only when a complete Gradle project exists.
