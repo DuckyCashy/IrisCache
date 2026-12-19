@@ -8,11 +8,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DuckyCashy/IrisCache/actions"><img src="https://github.com/DuckyCashy/IrisCache/actions/workflows/build.yml/badge.svg" alt="Fabric build"></a>
-  <a href="https://github.com/DuckyCashy/IrisCache/actions/workflows/platform-builds.yml"><img src="https://github.com/DuckyCashy/IrisCache/actions/workflows/platform-builds.yml/badge.svg" alt="Platform builds"></a>
-  <img src="https://img.shields.io/badge/status-experimental-orange" alt="Experimental">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.1--26.4-5b8cdb" alt="Minecraft target">
-  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
+  <a href="https://github.com/DuckyCashy/IrisCache/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/DuckyCashy/IrisCache/build.yml?branch=main&label=Fabric%20build&logo=githubactions&logoColor=white" alt="Fabric build"></a>
+  <a href="https://github.com/DuckyCashy/IrisCache/actions/workflows/platform-builds.yml"><img src="https://img.shields.io/github/actions/workflow/status/DuckyCashy/IrisCache/platform-builds.yml?branch=main&label=Platform%20builds&logo=githubactions&logoColor=white" alt="Platform builds"></a>
+  <a href="https://github.com/DuckyCashy/IrisCache"><img src="https://img.shields.io/github/license/DuckyCashy/IrisCache?label=License" alt="License"></a>
+  <img src="https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-8A2BE2" alt="Fabric and NeoForge">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.1--26.4-5b8cdb" alt="Minecraft versions">
 </p>
 
 ---
