@@ -1,12 +1,19 @@
-# Fabric 26.1.2 build
+# IrisCache — Fabric 26.1.2
 
-Independent Fabric build profile using the Minecraft 26.x unobfuscated toolchain.
+- **Status:** Existing Gradle project
+- **Minecraft:** 26.1.2
+- **Loader:** Fabric
 
-- Minecraft: 26.1.2
-- Java: 25
-- Fabric Loader: 0.20.1
-- Fabric Loom: 1.19-SNAPSHOT
-- Gradle: 9.8.x
-- Fabric API: 0.155.5+26.1.2
+A dedicated Gradle project already exists for this target. Its actual build configuration and source files remain in this directory.
 
-Run `gradle build` from this directory with JDK 25. This target initializes the shared disk cache only; the Iris rendering hook is not implemented yet.
+## Completion checklist
+
+- [ ] Confirm the exact Minecraft release and loader version exist.
+- [ ] Confirm a compatible Iris release/artifact for this loader and Minecraft version.
+- [ ] Select the correct Java, Gradle, mappings, and loader toolchain.
+- [ ] Add a complete, independent Gradle project and loader metadata.
+- [ ] Port the matching Iris shader-program cache hooks; do not copy hooks across incompatible Iris internals without verification.
+- [ ] Add the target to scripts/build-all.ps1 and .github/workflows/platform-builds.yml only after it builds.
+- [ ] Pass a clean build and launch/game tests before marking this target supported.
+
+See the compatibility matrix at ../../../docs/COMPATIBILITY_MATRIX.md for the authoritative status.

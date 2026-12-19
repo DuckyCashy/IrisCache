@@ -1,18 +1,19 @@
-# NeoForge 26.4 build
+# IrisCache — NeoForge 26.4
 
-Separate Minecraft 26.4.x NeoForge build target. It shares the loader-neutral cache runtime with the other targets and has its own NeoForge entrypoint.
+- **Status:** Existing Gradle project
+- **Minecraft:** 26.4
+- **Loader:** NeoForge
 
-## Toolchain
+A dedicated Gradle project already exists for this target. Its actual build configuration and source files remain in this directory.
 
-- Minecraft: 26.4.x
-- Java: 25
-- ModDevGradle: 2.0.150
-- NeoForge: 26.4 line
+## Completion checklist
 
-Build from this directory with JDK 25 and a Gradle version supported by ModDevGradle 2.0.150:
+- [ ] Confirm the exact Minecraft release and loader version exist.
+- [ ] Confirm a compatible Iris release/artifact for this loader and Minecraft version.
+- [ ] Select the correct Java, Gradle, mappings, and loader toolchain.
+- [ ] Add a complete, independent Gradle project and loader metadata.
+- [ ] Port the matching Iris shader-program cache hooks; do not copy hooks across incompatible Iris internals without verification.
+- [ ] Add the target to scripts/build-all.ps1 and .github/workflows/platform-builds.yml only after it builds.
+- [ ] Pass a clean build and launch/game tests before marking this target supported.
 
-```bash
-gradle build
-```
-
-The adapter currently initializes the shared disk cache only. Iris' 26.4 Vulkan/rendering pipeline is not hooked, so this is not yet a shader compilation performance release.
+See the compatibility matrix at ../../../docs/COMPATIBILITY_MATRIX.md for the authoritative status.

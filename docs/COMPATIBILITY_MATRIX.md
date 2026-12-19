@@ -1,17 +1,39 @@
 # Compatibility matrix
 
-This table tracks development status, not aspirational compatibility claims.
+This matrix separates **directory coverage**, **build configuration**, and **runtime support**. A folder existing does not mean the loader/version combination is implemented.
+
+## Requested version matrix
 
 | Minecraft | Fabric | Quilt | NeoForge |
 | --- | --- | --- | --- |
-| 1.21.1 | Iris 1.8.8 legacy program-link cache hook added; CI build passed; game test pending | Uses Fabric artifact path; game test pending | Iris 1.8.8 legacy program-link cache hook added; CI build passed; game test pending |
-| 1.21.x (other releases) | Version-specific port required | Version-specific port required | Version-specific port required |
-| 26.1.2 | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending |
-| 26.2 | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending | Verify matching Iris + Quilt release | Iris 1.11.4 legacy program-link cache hook added; CI build passed; game test pending |
-| 26.3 | Iris 1.12.3 OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending | No verified Iris + Quilt target | Iris 1.12.3 OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending |
-| 26.4 | Iris 1.12.5+ OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending | No compatible Iris + Quilt target verified yet | Iris 1.12.5+ OpenGL compile/link + Vulkan pipeline-cache hooks added; CI build passed; game test pending |
+| 1.21.1 | Root Gradle project; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
+| 1.21.2 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.3 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.4 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.5 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.6 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.7 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.8 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.9 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.10 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 1.21.11 | Scaffold; version-specific port required | Scaffold; Quilt/Iris artifact and port unverified | Scaffold; version-specific port required |
+| 26.1.2 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
+| 26.2 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
+| 26.3 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
+| 26.4 | Gradle project exists; game test pending | Scaffold; Quilt/Iris artifact and port unverified | Gradle project exists; game test pending |
 
-## Release rule
+## Buildable project inventory
+
+Only these ten targets currently have Gradle projects and are included in the build matrix:
+
+- Fabric 1.21.1 (repository root).
+- NeoForge 1.21.1.
+- Fabric 26.1.2, 26.2, 26.3, and 26.4.
+- NeoForge 26.1.2, 26.2, 26.3, and 26.4.
+
+All other cells above are tracking scaffolds. They are not buildable, do not produce JARs, and are not supported yet. Quilt needs a verified Quilt Loader + Iris dependency path for each version; it must not be represented as supported merely because Quilt can load some Fabric mods.
+
+## Runtime support rule
 
 A cell becomes **supported** only after all of the following pass for that exact Minecraft + loader combination:
 
@@ -23,8 +45,14 @@ A cell becomes **supported** only after all of the following pass for that exact
 - Backend mismatch safely falls back to normal compilation.
 - No rendering regression or crash in the tested graphics backend.
 
-Iris lists Fabric, NeoForge, and Quilt among its supported platforms, but availability is version-specific. IrisCache must follow Iris' actual published artifacts rather than assume every loader exists on every Minecraft release.
+## Existing shader-cache integrations
 
-## Current status
+The existing project profiles contain version-specific Iris hooks:
 
-The shared cache runtime validates stored program payloads with a checksum and removes corrupt entries as cache misses. Legacy Iris program builders in 1.21.1, 26.1.2, and 26.2 skip linking on a cache hit. Iris 1.12's newer OpenGL path in 26.3 and 26.4 skips shader compilation and linking on a hit. Iris 1.12's Vulkan device pipeline cache is persisted on 26.3 and 26.4. The configured Fabric and NeoForge builds pass in CI; all hooks still need live-game validation.
+- 1.21.1, 26.1.2, and 26.2 use the legacy program builder path. A cache hit can skip linking, but shader compilation still happens first.
+- 26.3 and 26.4 use the newer Iris 1.12 OpenGL path, with Vulkan pipeline-cache persistence hooks. A cache hit is intended to skip shader compilation and linking.
+- These integrations still require live-game validation before any target can be called fully supported.
+
+## Porting rule
+
+Do not copy a Mixin from one Minecraft/Iris version into another profile solely because the class names look similar. Confirm the exact Iris source, method descriptors, mappings, loader metadata, and toolchain first. Add a target to local/CI builds only when a complete Gradle project exists.
