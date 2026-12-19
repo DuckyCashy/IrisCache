@@ -6,6 +6,8 @@ New-Item -ItemType Directory -Force -Path $bootstrap | Out-Null
 
 function Find-Jdk([int]$Major) {
     $candidates = [System.Collections.Generic.List[string]]::new()
+    $candidates.Add('C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot')
+    $candidates.Add('C:\Program Files\Java\jdk-25.0.5.1')
     $roots = @(
         "$env:ProgramFiles\Java",
         "$env:ProgramFiles\Eclipse Adoptium",
