@@ -1,0 +1,6 @@
+{
+ "schemaVersion":1,"id":"iriscache","version":"${version}","name":"IrisCache","description":"Persistent shader-program cache infrastructure for Iris.","authors":["Duckycash"],"license":"MIT","environment":"client",
+ "entrypoints":{"client":["dev.duckycash.iriscache.IrisCacheClient"]},
+ "depends":{"fabricloader":">=0.18.4","minecraft":"~1.21.11","java":">=21","iris":">=1.10.8"},
+ "suggests":{"sodium":"*","modmenu":"*"},"mixins":["iriscache.mixins.json"]
+}

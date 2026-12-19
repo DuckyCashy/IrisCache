@@ -68,6 +68,9 @@ try {
 $targets = @(
     @{ Path = '.'; Name = 'Fabric 1.21.1'; Java = $jdk21; Gradle = '8.14.3' },
     @{ Path = 'platforms/neoforge/1.21.1'; Name = 'NeoForge 1.21.1'; Java = $jdk21; Gradle = '8.14.3' },
+    @{ Path = 'platforms/fabric/1.21.11'; Name = 'Fabric 1.21.11'; Java = $jdk21; Gradle = '9.2.1' },
+    @{ Path = 'platforms/quilt/1.21.11'; Name = 'Quilt 1.21.11'; Java = $jdk21; Gradle = '9.2.1' },
+    @{ Path = 'platforms/neoforge/1.21.11'; Name = 'NeoForge 1.21.11'; Java = $jdk21; Gradle = '9.2.1' },
     @{ Path = 'platforms/fabric/26.1.2'; Name = 'Fabric 26.1.2'; Java = $jdk25; Gradle = '9.8.0' },
     @{ Path = 'platforms/fabric/26.2'; Name = 'Fabric 26.2'; Java = $jdk25; Gradle = '9.8.0' },
     @{ Path = 'platforms/fabric/26.3'; Name = 'Fabric 26.3'; Java = $jdk25; Gradle = '9.8.0' },
@@ -135,7 +138,7 @@ foreach ($target in $targets) {
 
 if ($failed -eq 0) {
     Write-Host ''
-    Write-Host '[IrisCache] All 10 build targets completed successfully.' -ForegroundColor Green
+    Write-Host '[IrisCache] All build targets completed successfully.' -ForegroundColor Green
     exit 0
 }
 Write-Host ''
