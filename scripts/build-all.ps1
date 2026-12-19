@@ -43,11 +43,8 @@ function Find-Jdk([int]$Major) {
         $releaseFile = Join-Path $candidateJdkDirectory 'release'
         if (-not (Test-Path -LiteralPath $java)) { continue }
         if (-not (Test-Path -LiteralPath $releaseFile)) { continue }
-
-        # A JDK's release file contains JAVA_VERSION without launching java.exe.
-        # This avoids native stderr/error-stream behavior in Windows PowerShell 5.1.
         $releaseText = Get-Content -LiteralPath $releaseFile -Raw
-        if ($releaseText -match '(?m)^JAVA_VERSION="?(\d+)(?:\.|")' -and [int]$Matches[1] -eq $Major) {
+        if ($releaseText -match '(?m)^JAVA_VERSION="?(d+)(?:.|")' -and [int]$Matches[1] -eq $Major) {
             return $candidateJdkDirectory
         }
     }
@@ -68,8 +65,8 @@ try {
 $targets = @(
     @{ Path = '.'; Name = 'Fabric 1.21.1'; Java = $jdk21; Gradle = '8.14.3' },
     @{ Path = 'platforms/neoforge/1.21.1'; Name = 'NeoForge 1.21.1'; Java = $jdk21; Gradle = '8.14.3' },
-    @{ Path = 'platforms/fabric/1.21.11'; Name = 'Fabric 1.21.11'; Java = $jdk21; Gradle = '9.2.1' },
-    @{ Path = 'platforms/quilt/1.21.11'; Name = 'Quilt 1.21.11'; Java = $jdk21; Gradle = '9.2.1' },
+    @{ Path = 'platforms/fabric/1.21.11'; Name = 'Fabric 1.21.11'; Java = $jdk21; Gradle = '9.4.0' },
+    @{ Path = 'platforms/quilt/1.21.11'; Name = 'Quilt 1.21.11'; Java = $jdk21; Gradle = '9.4.0' },
     @{ Path = 'platforms/neoforge/1.21.11'; Name = 'NeoForge 1.21.11'; Java = $jdk21; Gradle = '9.2.1' },
     @{ Path = 'platforms/fabric/26.1.2'; Name = 'Fabric 26.1.2'; Java = $jdk25; Gradle = '9.8.0' },
     @{ Path = 'platforms/fabric/26.2'; Name = 'Fabric 26.2'; Java = $jdk25; Gradle = '9.8.0' },
@@ -92,11 +89,9 @@ foreach ($target in $targets) {
         $failed++
         continue
     }
-
     $version = $target.Gradle
     $gradleHome = Join-Path $bootstrap "gradle-$version"
     $gradleExe = Join-Path $gradleHome 'bin\gradle.bat'
-
     if (-not (Test-Path $gradleExe)) {
         Write-Host "[IrisCache] Downloading Gradle $version (first run only)..."
         $archive = Join-Path $bootstrap "gradle-$version-bin.zip"
@@ -110,12 +105,10 @@ foreach ($target in $targets) {
             continue
         }
     }
-
     Write-Host ''
     Write-Host '============================================================'
     Write-Host "Building $($target.Name)"
     Write-Host '============================================================'
-
     try {
         $env:JAVA_HOME = $target.Java
         $env:PATH = "$(Join-Path $target.Java 'bin');$originalPath"
@@ -135,7 +128,6 @@ foreach ($target in $targets) {
         $env:PATH = $originalPath
     }
 }
-
 if ($failed -eq 0) {
     Write-Host ''
     Write-Host '[IrisCache] All build targets completed successfully.' -ForegroundColor Green
