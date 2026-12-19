@@ -44,7 +44,7 @@ function Find-Jdk([int]$Major) {
         if (-not (Test-Path -LiteralPath $java)) { continue }
         if (-not (Test-Path -LiteralPath $releaseFile)) { continue }
         $releaseText = Get-Content -LiteralPath $releaseFile -Raw
-        if ($releaseText -match '(?m)^JAVA_VERSION="?(d+)(?:.|")' -and [int]$Matches[1] -eq $Major) {
+        if ($releaseText -match '(?m)^JAVA_VERSION="?(\d+)(?:\.|")' -and [int]$Matches[1] -eq $Major) {
             return $candidateJdkDirectory
         }
     }
