@@ -16,6 +16,12 @@
 
 ---
 
+> [!NOTE]
+> First launch and shader compilation
+> The first time you enable a shader pack with IrisCache, shader compilation may take longer than usual. Iris and your graphics driver still need to compile the shaders, and IrisCache needs to save compatible compiled program data to its disk cache.
+> 
+> On later launches, IrisCache can reuse valid cached data instead of repeating that work, which should make shader loading smoother and faster. Cache reuse depends on the Minecraft version, Iris version, graphics backend, GPU, and driver remaining compatible.
+
 ## What is IrisCache?
 
 IrisCache is an experimental project exploring persistent, on-disk storage for compiled shader-program data used by [Iris](https://modrinth.com/mod/iris). The goal is to reduce repeated shader compilation work across game launches and shader reloads.
@@ -47,12 +53,6 @@ See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact p
 - **Backend isolation:** graphics program binaries are not assumed to be portable between GPUs, drivers, OpenGL, and Vulkan.
 
 The 26.1.2 and 26.2 profiles use Iris' legacy program-builder path. The 26.3 and 26.4 profiles use the newer Iris shader-binding path, with Vulkan pipeline-cache persistence hooks. Cache hits and fallback behavior still require live-game validation for each exact target.
-
-## First launch and shader compilation
-
-The first time you enable a shader pack with IrisCache, shader compilation may take longer than usual. Iris and your graphics driver still need to compile the shaders, and IrisCache needs to save compatible compiled program data to its disk cache.
-
-On later launches, IrisCache can reuse valid cached data instead of repeating that work, which should make shader loading smoother and faster. Cache reuse depends on the Minecraft version, Iris version, graphics backend, GPU, and driver remaining compatible.
 
 ## Configuration
 
