@@ -6,8 +6,28 @@ New-Item -ItemType Directory -Force -Path $bootstrap | Out-Null
 
 function Find-Jdk([int]$Major) {
     $candidates = [System.Collections.Generic.List[string]]::new()
-    $candidates.Add('C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot')
-    $candidates.Add('C:\Program Files\Java\jdk-25.0.5.1')
+
+    # Prefer explicitly configured Java installations and the Java executable on PATH.
+    if ($env:JAVA_HOME) {
+        $candidates.Add($env:JAVA_HOME)
+    }
+
+    $javaCommands = @(Get-Command java.exe, java -ErrorAction SilentlyContinue)
+    foreach ($javaCommand in $javaCommands) {
+        if ($javaCommand.Source) {
+            $javaPath = [string]$javaCommand.Source
+        } elseif ($javaCommand.Path) {
+            $javaPath = [string]$javaCommand.Path
+        } else {
+            continue
+        }
+        if ((Split-Path -Leaf (Split-Path -Parent $javaPath)) -ieq 'bin') {
+            $candidates.Add((Split-Path -Parent (Split-Path -Parent $javaPath)))
+        }
+    }
+
+    # Include common vendor locations. Search one directory below each vendor root
+    # to support versioned folders such as jdk-21.0.12.1-hotspot.
     $roots = @(
         "$env:ProgramFiles\Java",
         "$env:ProgramFiles\Eclipse Adoptium",
@@ -15,15 +35,21 @@ function Find-Jdk([int]$Major) {
         "$env:ProgramFiles\Microsoft",
         "$env:LOCALAPPDATA\Programs\Eclipse Adoptium",
         "$env:LOCALAPPDATA\Programs\Microsoft",
-        "$env:USERPROFILE\.jdks"
-    )
+        "$env:USERPROFILE\.jdks",
+        'C:\Java'
+    ) | Where-Object { $_ }
+
     foreach ($base in $roots) {
         if (Test-Path -LiteralPath $base) {
             Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | ForEach-Object {
                 $candidates.Add($_.FullName)
+                Get-ChildItem -LiteralPath $_.FullName -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+                    $candidates.Add($_.FullName)
+                }
             }
         }
     }
+
     $registryRoots = @(
         'HKLM:\SOFTWARE\JavaSoft\JDK',
         'HKLM:\SOFTWARE\WOW6432Node\JavaSoft\JDK',
@@ -40,17 +66,21 @@ function Find-Jdk([int]$Major) {
             }
         }
     }
+
     foreach ($candidateJdkDirectory in ($candidates | Select-Object -Unique)) {
+        if (-not $candidateJdkDirectory) { continue }
         $java = Join-Path $candidateJdkDirectory 'bin\java.exe'
         $releaseFile = Join-Path $candidateJdkDirectory 'release'
         if (-not (Test-Path -LiteralPath $java)) { continue }
         if (-not (Test-Path -LiteralPath $releaseFile)) { continue }
+
         $releaseText = Get-Content -LiteralPath $releaseFile -Raw
-        if ($releaseText -match '(?m)^JAVA_VERSION="?(d+)(?:.|")' -and [int]$Matches[1] -eq $Major) {
+        if ($releaseText -match '(?m)^JAVA_VERSION="?(\d+)(?:[."]|$)' -and [int]$Matches[1] -eq $Major) {
             return $candidateJdkDirectory
         }
     }
-    throw "JDK $Major was not found. Install Oracle JDK $Major or Eclipse Temurin $Major."
+
+    throw "JDK $Major was not found. Install a JDK $Major (Oracle, Eclipse Temurin, Microsoft, or another distribution), then rerun this script."
 }
 
 try {
