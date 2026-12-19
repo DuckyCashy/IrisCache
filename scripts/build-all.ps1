@@ -40,25 +40,14 @@ function Find-Jdk([int]$Major) {
     }
     foreach ($candidateJdkDirectory in ($candidates | Select-Object -Unique)) {
         $java = Join-Path $candidateJdkDirectory 'bin\java.exe'
+        $releaseFile = Join-Path $candidateJdkDirectory 'release'
         if (-not (Test-Path -LiteralPath $java)) { continue }
-        # Read both output streams through .NET. This avoids PowerShell 5.1
-        # treating Java's normal -version stderr output as a terminating error.
-        $startInfo = New-Object System.Diagnostics.ProcessStartInfo
-        $startInfo.FileName = $java
-        $startInfo.Arguments = '-version'
-        $startInfo.UseShellExecute = $false
-        $startInfo.CreateNoWindow = $true
-        $startInfo.RedirectStandardOutput = $true
-        $startInfo.RedirectStandardError = $true
-        $process = New-Object System.Diagnostics.Process
-        $process.StartInfo = $startInfo
-        [void]$process.Start()
-        $stdout = $process.StandardOutput.ReadToEnd()
-        $stderr = $process.StandardError.ReadToEnd()
-        $process.WaitForExit()
-        $versionText = $stdout + "`n" + $stderr
-        $process.Dispose()
-        if ($versionText -match 'version "?(\d+)' -and [int]$Matches[1] -eq $Major) {
+        if (-not (Test-Path -LiteralPath $releaseFile)) { continue }
+
+        # A JDK's release file contains JAVA_VERSION without launching java.exe.
+        # This avoids native stderr/error-stream behavior in Windows PowerShell 5.1.
+        $releaseText = Get-Content -LiteralPath $releaseFile -Raw
+        if ($releaseText -match '(?m)^JAVA_VERSION="?(\d+)(?:\.|")' -and [int]$Matches[1] -eq $Major) {
             return $candidateJdkDirectory
         }
     }
