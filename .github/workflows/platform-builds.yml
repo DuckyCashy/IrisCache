@@ -32,11 +32,11 @@ jobs:
           - name: Fabric 1.21.11
             project: platforms/fabric/1.21.11
             java: '21'
-            gradle: '9.2.1'
+            gradle: '9.4.0'
           - name: Quilt 1.21.11
             project: platforms/quilt/1.21.11
             java: '21'
-            gradle: '9.2.1'
+            gradle: '9.4.0'
           - name: NeoForge 1.21.11
             project: platforms/neoforge/1.21.11
             java: '21'
