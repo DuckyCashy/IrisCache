@@ -25,7 +25,7 @@ IrisCache is an experimental project exploring persistent, on-disk storage for c
 
 ## Compatibility targets
 
-The requested directory matrix covers Minecraft **1.21.1–1.21.11** and **26.1.2–26.4** across Fabric, Quilt, and NeoForge. Directory presence is not implementation: only the ten targets listed in [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) currently have Gradle projects. Other version folders are explicit porting trackers, not buildable mods or supported combinations.
+The requested directory matrix covers Minecraft **1.21.1–1.21.11** and **26.1.2–26.4** across Fabric and NeoForge. Directory presence is not implementation: only the targets listed in [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) currently have Gradle projects. Other version folders are explicit porting trackers, not buildable mods or supported combinations.
 
 ## Planned features
 
