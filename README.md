@@ -20,13 +20,14 @@
 
 IrisCache is an experimental project exploring persistent, on-disk storage for compiled shader-program data used by [Iris](https://modrinth.com/mod/iris). The goal is to reduce repeated shader compilation work across game launches and shader reloads.
 
-**Compatibility scope:** this repository targets Minecraft **1.21.11 and 26.1.2–26.4** on Fabric and NeoForge, with Quilt Loader compatibility through the Fabric builds. Minecraft 1.21.1–1.21.10 are intentionally out of scope. The old 1.21.x porting folders and 1.21.1 root/NeoForge build profiles have been removed rather than left as misleading placeholders.
+**Compatibility scope:** this repository targets Minecraft **1.21.11 and 26.1.2–26.4** on Fabric, Quilt, and NeoForge. Each Quilt target has its own Gradle project and `quilt.mod.json`; it reuses the matching version's Java implementation while producing a separate Quilt artifact. Minecraft 1.21.1–1.21.10 are intentionally out of scope. The old 1.21.x porting folders and 1.21.1 root/NeoForge build profiles have been removed rather than left as misleading placeholders.
 
-Quilt uses the exact same Fabric JAR; there is no separate Quilt codebase or duplicate artifact to drift out of sync. Install Quilt Loader, the matching Fabric API, and Iris. For Minecraft 26.4, Quilt Loader support is currently prerelease/experimental. Quilt's QSL/QFAPI libraries are retired for newer Minecraft versions, so use Fabric API rather than QFAPI.\n\nIrisCache remains experimental. A successful build does not replace live-game testing with the matching Iris release, shader packs, and graphics backend.
+Quilt builds depend on Quilt Loader and the matching Iris release. The 26.x Quilt targets also use the matching Fabric API release; QSL/QFAPI are not used because Quilt discontinued them for newer Minecraft versions. Minecraft 26.4 remains experimental because the available Quilt Loader line is prerelease.
 
+IrisCache remains experimental. A successful build does not replace live-game testing with the matching Iris release, shader packs, and graphics backend.
 ## Compatibility targets
 
-See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact project inventory and validation status. Quilt users install the matching Fabric build; no separate Quilt JAR is required.
+See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact project inventory and validation status. Fabric and Quilt produce separate loader-specific JARs.
 
 ## Planned features
 
@@ -67,8 +68,10 @@ Install JDK 21 and JDK 25. Run `scripts/build-all.bat` to build every configured
 | Target | Project |
 |---|---|
 | Fabric 1.21.11 | `platforms/fabric/1.21.11` |
+| Quilt 1.21.11 | `platforms/quilt/1.21.11` |
 | NeoForge 1.21.11 | `platforms/neoforge/1.21.11` |
 | Fabric 26.1.2, 26.2, 26.3, 26.4 | `platforms/fabric/<version>` |
+| Quilt 26.1.2, 26.2, 26.3, 26.4 | `platforms/quilt/<version>` |
 | NeoForge 26.1.2, 26.2, 26.3, 26.4 | `platforms/neoforge/<version>` |
 
 ## Reporting issues

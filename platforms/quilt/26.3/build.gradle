@@ -1,0 +1,62 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+group = 'dev.duckycash.iriscache'
+version = project.mod_version
+
+base {
+    archivesName = 'iriscache-quilt-26.3'
+}
+
+repositories {
+    maven { url = 'https://maven.quiltmc.org/repository/release' }
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    modImplementation "org.quiltmc:quilt-loader:${project.quilt_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    compileOnly "maven.modrinth:YL57xq9U:${project.iris_modrinth_version}"
+    compileOnly "net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7"
+    annotationProcessor "net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7"
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../../fabric/26.3/src/main/java', '../../../src/main/java', '../../common/src/main/java']
+            exclude 'dev/duckycash/iriscache/fabric/legacy/mixin/**'
+            exclude 'dev/duckycash/iriscache/integration/**'
+        }
+        resources {
+            srcDirs = ['src/main/resources', '../../fabric/26.3/src/main/resources']
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('quilt.mod.json') { expand 'version': project.version }
+    exclude 'fabric.mod.json'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+loom {
+    mixin {
+        defaultRefmapName = 'iriscache.refmap.json'
+    }
+}

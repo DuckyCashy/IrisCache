@@ -6,27 +6,25 @@ IrisCache's maintained development targets begin at Minecraft **1.21.11**. Minec
 
 | Minecraft | Fabric | Quilt | NeoForge |
 | --- | --- | --- | --- |
-| 1.21.11 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
-| 26.1.2 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
-| 26.2 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
-| 26.3 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
-| 26.4 | Gradle project; CI build | Experimental; Quilt Loader prerelease | Gradle project; CI build |
+| 1.21.11 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
+| 26.1.2 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
+| 26.2 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
+| 26.3 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
+| 26.4 | Gradle project; CI build | Dedicated Quilt project; CI build; experimental loader | Gradle project; CI build |
 
-## Quilt installation notes
+## Quilt implementation
 
-Quilt Loader is compatible with Fabric mods, so IrisCache does not need a forked Quilt source set or a second JAR. Use the exact Fabric JAR for the matching Minecraft version.
+Each supported Minecraft version has a separate project under `platforms/quilt/<version>`. These projects package a real `quilt.mod.json`, declare Quilt Loader and the client entrypoint, include the version-matched Iris dependency, and package the matching Mixin configuration. Fabric metadata is excluded from the Quilt artifact.
 
-For Quilt instances:
-- Install a Quilt Loader version that supports the Minecraft version and satisfies the Fabric Loader version requirement in the mod metadata.
-- Install the matching **Fabric API** and Iris releases.
-- Do not install QFAPI/QSL for these newer versions. Quilt retired QFAPI and QSL for new Minecraft releases; Fabric API is the compatibility library to use.
-- Minecraft 26.4 is marked experimental here because the available Quilt Loader support is prerelease, not a stable Quilt 26.4 release.
+The Quilt builds reuse the matching Fabric project's Java sources and resources to avoid maintaining two copies of the same implementation. The resulting Quilt JAR is a separate artifact and is built independently in CI and by `scripts/build-all.bat`.
 
-The Fabric project builds remain the canonical compilation checks for Quilt-compatible artifacts. A successful Fabric build does not by itself count as a live Quilt runtime test.
+Quilt Loader provides the Fabric compatibility APIs used by IrisCache. The 26.x projects also depend on the matching Fabric API release. QSL and QFAPI are not used for these newer targets because Quilt discontinued them for new Minecraft releases.
+
+Minecraft 26.4 remains experimental because the available Quilt Loader line is prerelease. A CI build confirms compilation and packaging, not runtime behavior.
 
 ## Build validation
 
-Every Fabric and NeoForge project listed above is included in `.github/workflows/platform-builds.yml` and `scripts/build-all.ps1`. CI verifies compilation and packaging; it does not by itself prove runtime correctness. Quilt reuses the Fabric artifacts and is not duplicated in the Gradle build matrix.
+Every Fabric, Quilt, and NeoForge project listed above is included in `.github/workflows/platform-builds.yml` and `scripts/build-all.ps1`. CI verifies compilation and packaging; it does not by itself prove runtime correctness.
 
 ## Runtime support rule
 
@@ -39,7 +37,7 @@ A target becomes fully supported only after all of the following pass for that e
 - Backend mismatch safely falls back to normal compilation.
 - No rendering regression or crash in the tested graphics backend.
 
-For Quilt, the same runtime checks must be performed under Quilt Loader; Fabric CI is not a substitute for that test.
+For Quilt, these checks must be performed under Quilt Loader itself; a Fabric runtime test is not a substitute.
 
 ## Existing shader-cache integrations
 

@@ -46,7 +46,7 @@ function Find-Jdk([int]$Major) {
         if (-not (Test-Path -LiteralPath $java)) { continue }
         if (-not (Test-Path -LiteralPath $releaseFile)) { continue }
         $releaseText = Get-Content -LiteralPath $releaseFile -Raw
-        if ($releaseText -match '(?m)^JAVA_VERSION="?(\d+)(?:\.|")' -and [int]$Matches[1] -eq $Major) {
+        if ($releaseText -match '(?m)^JAVA_VERSION="?(d+)(?:.|")' -and [int]$Matches[1] -eq $Major) {
             return $candidateJdkDirectory
         }
     }
@@ -66,11 +66,16 @@ try {
 
 $targets = @(
     @{ Path = 'platforms/fabric/1.21.11'; Name = 'Fabric 1.21.11'; Java = $jdk21; Gradle = '9.4.0' },
+    @{ Path = 'platforms/quilt/1.21.11'; Name = 'Quilt 1.21.11'; Java = $jdk21; Gradle = '9.4.0' },
     @{ Path = 'platforms/neoforge/1.21.11'; Name = 'NeoForge 1.21.11'; Java = $jdk21; Gradle = '9.2.1' },
     @{ Path = 'platforms/fabric/26.1.2'; Name = 'Fabric 26.1.2'; Java = $jdk25; Gradle = '9.8.0' },
+    @{ Path = 'platforms/quilt/26.1.2'; Name = 'Quilt 26.1.2'; Java = $jdk25; Gradle = '9.8.0' },
     @{ Path = 'platforms/fabric/26.2'; Name = 'Fabric 26.2'; Java = $jdk25; Gradle = '9.8.0' },
+    @{ Path = 'platforms/quilt/26.2'; Name = 'Quilt 26.2'; Java = $jdk25; Gradle = '9.8.0' },
     @{ Path = 'platforms/fabric/26.3'; Name = 'Fabric 26.3'; Java = $jdk25; Gradle = '9.8.0' },
+    @{ Path = 'platforms/quilt/26.3'; Name = 'Quilt 26.3'; Java = $jdk25; Gradle = '9.8.0' },
     @{ Path = 'platforms/fabric/26.4'; Name = 'Fabric 26.4'; Java = $jdk25; Gradle = '9.8.0' },
+    @{ Path = 'platforms/quilt/26.4'; Name = 'Quilt 26.4'; Java = $jdk25; Gradle = '9.8.0' },
     @{ Path = 'platforms/neoforge/26.1.2'; Name = 'NeoForge 26.1.2'; Java = $jdk25; Gradle = '9.2.1' },
     @{ Path = 'platforms/neoforge/26.2'; Name = 'NeoForge 26.2'; Java = $jdk25; Gradle = '9.2.1' },
     @{ Path = 'platforms/neoforge/26.3'; Name = 'NeoForge 26.3'; Java = $jdk25; Gradle = '9.2.1' },
