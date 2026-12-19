@@ -48,5 +48,6 @@
   },
   "mixins": [
     "iriscache.mixins.json"
-  ]
+  ],
+  "icon": "assets/iriscache/icon.png"
 }
