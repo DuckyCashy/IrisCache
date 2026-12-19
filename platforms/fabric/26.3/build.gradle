@@ -20,7 +20,6 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    compileOnly "com.terraformersmc:modmenu:18.0.2"
     compileOnly "maven.modrinth:YL57xq9U:fvZhQOqk"
     compileOnly "net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7"
     annotationProcessor "net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7"
@@ -31,6 +30,7 @@ sourceSets {
         java {
             srcDirs = ['src/main/java', '../../../src/main/java', '../../common/src/main/java']
             exclude 'dev/duckycash/iriscache/fabric/legacy/mixin/**'
+            exclude 'dev/duckycash/iriscache/integration/**'
         }
     }
 }
