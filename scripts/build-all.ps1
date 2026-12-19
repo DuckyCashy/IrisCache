@@ -41,7 +41,7 @@ function Find-Jdk([int]$Major) {
         $java = Join-Path $home 'bin\java.exe'
         if (-not (Test-Path -LiteralPath $java)) { continue }
         $versionText = (& $java -version 2>&1 | Out-String)
-        if ($versionText -match 'version "?(\\d+)' -and [int]$Matches[1] -eq $Major) {
+        if ($versionText -match 'version "?(\d+)' -and [int]$Matches[1] -eq $Major) {
             return $home
         }
     }
