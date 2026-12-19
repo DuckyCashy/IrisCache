@@ -5,3 +5,6 @@ run/
 .idea/
 *.iml
 .DS_Store
+
+# Locally bootstrapped Gradle distributions
+.gradle-bootstrap/
