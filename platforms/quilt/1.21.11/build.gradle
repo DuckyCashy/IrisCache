@@ -1,7 +1,7 @@
 plugins { id 'net.fabricmc.fabric-loom' version '1.16.3' }
 group='dev.duckycash.iriscache'; version='0.1.0'; base { archivesName='iriscache-quilt-1.21.11' }
 repositories { maven { url='https://maven.fabricmc.net/' }; maven { url='https://maven.quiltmc.org/repository/release/' }; maven { url='https://api.modrinth.com/maven' }; mavenCentral() }
-dependencies { minecraft 'com.mojang:minecraft:1.21.11'; modImplementation 'org.quiltmc:quilt-loader:0.30.2'; compileOnly 'net.fabricmc:fabric-loader:0.18.4'; compileOnly 'maven.modrinth:YL57xq9U:ka9PDlsN'; compileOnly 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7'; annotationProcessor 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7' }
+dependencies { minecraft 'com.mojang:minecraft:1.21.11'; implementation 'org.quiltmc:quilt-loader:0.30.2'; compileOnly 'net.fabricmc:fabric-loader:0.18.4'; compileOnly 'maven.modrinth:YL57xq9U:ka9PDlsN'; compileOnly 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7'; annotationProcessor 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7' }
 sourceSets.main.java { srcDirs=['src/main/java','../../../src/main/java','../../common/src/main/java'] }
 processResources { inputs.property 'version',project.version; filesMatching('quilt.mod.json'){expand 'version':project.version} }
 java { toolchain.languageVersion=JavaLanguageVersion.of(21); withSourcesJar() }
