@@ -41,7 +41,9 @@ function Find-Jdk([int]$Major) {
     foreach ($candidateJdkDirectory in ($candidates | Select-Object -Unique)) {
         $java = Join-Path $candidateJdkDirectory 'bin\java.exe'
         if (-not (Test-Path -LiteralPath $java)) { continue }
-        $versionText = (& $java -version 2>&1 | Out-String)
+        # Java writes version information to stderr. Invoke through cmd.exe so
+        # Windows PowerShell 5.1 does not promote that expected output to an error.
+        $versionText = (& $env:ComSpec /d /c ('"{0}" -version 2>&1' -f $java) | Out-String)
         if ($versionText -match 'version "?(\d+)' -and [int]$Matches[1] -eq $Major) {
             return $candidateJdkDirectory
         }
