@@ -80,9 +80,15 @@ For multi-target builds, set `JAVA_HOME_21` and `JAVA_HOME_25` to the correspond
 
 Include the Minecraft version and loader, Iris/Sodium/shader-pack versions, GPU and driver, graphics backend, and the relevant part of `latest.log`.
 
-## Project status
+## Star History
 
-IrisCache is **experimental and not feature-complete**. The OpenGL and Vulkan cache hooks and disk store are implemented for the configured Fabric and NeoForge targets. The configured Fabric and NeoForge build matrix passes in GitHub Actions. Live-game testing is still required before any combination is marked supported. A successful Gradle build does not mean the shader cache is active.
+<a href="https://www.star-history.com/?repos=duckycashy%2Firiscache&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=duckycashy/iriscache&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=duckycashy/iriscache&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=duckycashy/iriscache&type=date&legend=top-left" />
+ </picture>
+</a>
 
 ## License
 
