@@ -37,10 +37,6 @@ jobs:
             project: platforms/quilt/1.21.11
             java: '21'
             gradle: '9.4.0'
-          - name: Quilt 1.21.11
-            project: platforms/quilt/1.21.11
-            java: '21'
-            gradle: '9.4.0'
           - name: Quilt 26.3
             project: platforms/quilt/26.3
             java: '25'
