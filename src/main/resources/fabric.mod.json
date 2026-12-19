@@ -10,7 +10,8 @@
   "contact": {
     "homepage": "https://github.com/DuckyCashy/IrisCache",
     "issues": "https://github.com/DuckyCashy/IrisCache/issues",
-    "sources": "https://github.com/DuckyCashy/IrisCache"
+    "sources": "https://github.com/DuckyCashy/IrisCache",
+    "discord": "https://discord.gg/HsEqqr4x44"
   },
   "license": "MIT",
   "environment": "client",
@@ -39,7 +40,8 @@
       "links": {
         "modmenu.homepage": "https://github.com/DuckyCashy/IrisCache",
         "modmenu.issues": "https://github.com/DuckyCashy/IrisCache/issues",
-        "modmenu.sources": "https://github.com/DuckyCashy/IrisCache"
+        "modmenu.sources": "https://github.com/DuckyCashy/IrisCache",
+        "modmenu.discord": "https://discord.gg/HsEqqr4x44"
       }
     }
   },
