@@ -4,6 +4,8 @@ import dev.duckycash.iriscache.cache.ProgramCacheKey;
 import dev.duckycash.iriscache.cache.opengl.OpenGlProgramBinaryCache;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL20C;
+import net.minecraft.SharedConstants;
+import net.neoforged.fml.ModList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -53,6 +55,13 @@ abstract class ProgramCreatorMixin {
     }
 
     @Unique
+    private static String iriscache$irisVersion() {
+        return ModList.get().getModContainerById("iris")
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("unknown-iris-version");
+    }
+
+    @Unique
     private static String iriscache$createKey(String name, Object[] shaders) {
         try {
             String vertex = null;
@@ -76,7 +85,8 @@ abstract class ProgramCreatorMixin {
                     + "|" + GL20C.glGetString(GL20C.GL_SHADING_LANGUAGE_VERSION);
             return new ProgramCacheKey(vertex, fragment,
                     (geometry == null ? "" : geometry) + otherStages,
-                    name, "1.8.8+1.21.1", "1.21.1", vendor, renderer, driver, "OpenGL").value();
+                    name, iriscache$irisVersion(), SharedConstants.getGameVersion().getName(),
+                    vendor, renderer, driver, "OpenGL").value();
         } catch (RuntimeException failure) {
             return null;
         }
