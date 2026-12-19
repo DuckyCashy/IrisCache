@@ -23,6 +23,8 @@ public final class OpenGlProgramBinaryCache {
     private static final int MAX_BINARY_BYTES = 256 * 1024 * 1024;
     private static final AtomicBoolean HIT_LOGGED = new AtomicBoolean();
     private static final AtomicBoolean STORE_LOGGED = new AtomicBoolean();
+    private static final AtomicBoolean MISS_LOGGED = new AtomicBoolean();
+    private static final AtomicBoolean KEY_FAILURE_LOGGED = new AtomicBoolean();
 
     private OpenGlProgramBinaryCache() { }
 
@@ -47,11 +49,18 @@ public final class OpenGlProgramBinaryCache {
      */
     public static boolean restore(int program, String key) {
         CacheStore cache = CacheRuntime.cache();
-        if (cache == null || key == null || !isSupported()) return false;
+        if (cache == null || !isSupported()) return false;
+        if (key == null) {
+            if (KEY_FAILURE_LOGGED.compareAndSet(false, true)) IrisCacheLog.info("CACHE KEY FAILURE: Iris shader sources could not be read; program binaries cannot be reused.");
+            return false;
+        }
 
         try {
             byte[] encoded = cache.get(key);
-            if (encoded == null || encoded.length <= FORMAT_HEADER_BYTES) return false;
+            if (encoded == null || encoded.length <= FORMAT_HEADER_BYTES) {
+                if (MISS_LOGGED.compareAndSet(false, true)) IrisCacheLog.info("CACHE MISS: no saved OpenGL program binary matched this shader program. A new binary will be saved after linking.");
+                return false;
+            }
 
             ByteBuffer payload = ByteBuffer.wrap(encoded);
             int binaryFormat = payload.getInt();
@@ -60,12 +69,16 @@ public final class OpenGlProgramBinaryCache {
 
             GL41C.glProgramBinary(program, binaryFormat, binary);
             boolean restored = GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) == GL11C.GL_TRUE;
-            if (!restored) cache.invalidate(key);
+            if (!restored) {
+                cache.invalidate(key);
+                IrisCacheLog.info("CACHE REJECTED: the graphics driver rejected a saved program binary; Iris will compile and link it again.");
+            }
             else if (HIT_LOGGED.compareAndSet(false, true)) {
                 IrisCacheLog.info("Restored a cached OpenGL program binary; shader compile/link skipped for this program.");
             }
             return restored;
         } catch (IOException | RuntimeException failure) {
+            IrisCacheLog.info("CACHE RESTORE ERROR: {}. Falling back to normal Iris shader compilation.", failure.toString());
             try { cache.invalidate(key); } catch (IOException ignored) { }
             return false;
         }
@@ -74,7 +87,11 @@ public final class OpenGlProgramBinaryCache {
     /** Saves a successfully linked program. A failed cache write never fails shader loading. */
     public static void store(int program, String key) {
         CacheStore cache = CacheRuntime.cache();
-        if (cache == null || key == null || !isSupported()) return;
+        if (cache == null || !isSupported()) return;
+        if (key == null) {
+            if (KEY_FAILURE_LOGGED.compareAndSet(false, true)) IrisCacheLog.info("CACHE KEY FAILURE: Iris shader sources could not be read; this program cannot be saved.");
+            return;
+        }
         if (GL20C.glGetProgrami(program, GL20C.GL_LINK_STATUS) != GL11C.GL_TRUE) return;
 
         try {
@@ -97,8 +114,8 @@ public final class OpenGlProgramBinaryCache {
             if (STORE_LOGGED.compareAndSet(false, true)) {
                 IrisCacheLog.info("Saved the first OpenGL program binary to the persistent cache.");
             }
-        } catch (IOException | RuntimeException ignored) {
-            // Disk-cache failures must never interrupt Iris' normal shader pipeline.
+        } catch (IOException | RuntimeException failure) {
+            IrisCacheLog.info("CACHE SAVE ERROR: {}. This program will be compiled again next launch.", failure.toString());
         }
     }
 }

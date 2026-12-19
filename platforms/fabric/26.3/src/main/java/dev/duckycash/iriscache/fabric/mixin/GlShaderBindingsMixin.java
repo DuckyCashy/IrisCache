@@ -1,6 +1,7 @@
 package dev.duckycash.iriscache.fabric.mixin;
 
 import dev.duckycash.iriscache.cache.ProgramCacheKey;
+import dev.duckycash.iriscache.IrisCacheLog;
 import dev.duckycash.iriscache.cache.opengl.OpenGlProgramBinaryCache;
 import net.fabricmc.loader.api.FabricLoader;
 import org.lwjgl.opengl.GL11C;
@@ -68,15 +69,26 @@ abstract class GlShaderBindingsMixin {
     @Unique
     private static String iriscache$createKey(String name, Object patchedShader) {
         try {
-            Method sourcesMethod = patchedShader.getClass().getMethod("sources");
+            Method sourcesMethod;
+            try {
+                sourcesMethod = patchedShader.getClass().getMethod("sources");
+            } catch (NoSuchMethodException missingPublicAccessor) {
+                sourcesMethod = patchedShader.getClass().getDeclaredMethod("sources");
+            }
+            sourcesMethod.setAccessible(true);
             Object rawSources = sourcesMethod.invoke(patchedShader);
-            if (!(rawSources instanceof Map<?, ?> sources)) return null;
+            if (!(rawSources instanceof Map<?, ?> sources)) {
+                IrisCacheLog.info("CACHE KEY FAILURE: Iris returned no shader-source map (type: {}).", patchedShader == null ? "null" : patchedShader.getClass().getName());
+                return null;
+            }
 
             String vertex = null;
             String fragment = null;
             String geometry = null;
             StringBuilder otherStages = new StringBuilder();
-            for (Map.Entry<?, ?> entry : sources.entrySet()) {
+            for (Map.Entry<?, ?> entry : sources.entrySet().stream()
+                    .sorted(java.util.Comparator.comparing(entry -> String.valueOf(entry.getKey())))
+                    .toList()) {
                 String stage = String.valueOf(entry.getKey());
                 String source = String.valueOf(entry.getValue());
                 switch (stage) {
@@ -100,6 +112,7 @@ abstract class GlShaderBindingsMixin {
                     (geometry == null ? "" : geometry) + otherStages,
                     name, irisVersion, minecraftVersion, vendor, renderer, driver, "OpenGL 4.1").value();
         } catch (ReflectiveOperationException | RuntimeException failure) {
+            IrisCacheLog.info("CACHE KEY FAILURE: unable to extract Iris shader sources: {}", failure.toString());
             return null;
         }
     }
