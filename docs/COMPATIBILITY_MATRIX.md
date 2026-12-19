@@ -1,18 +1,32 @@
 # Compatibility matrix
 
-IrisCache's supported development targets begin at Minecraft **1.21.11**. Minecraft **1.21.1–1.21.10 are intentionally not targeted**; their former placeholder folders and 1.21.1 build profiles have been removed.
+IrisCache's maintained development targets begin at Minecraft **1.21.11**. Minecraft **1.21.1–1.21.10 are intentionally not targeted**; their former placeholder folders and 1.21.1 build profiles have been removed.
 
-| Minecraft | Fabric | NeoForge |
-| --- | --- | --- |
-| 1.21.11 | Gradle project; CI build | Gradle project; CI build |
-| 26.1.2 | Gradle project; CI build | Gradle project; CI build |
-| 26.2 | Gradle project; CI build | Gradle project; CI build |
-| 26.3 | Gradle project; CI build | Gradle project; CI build |
-| 26.4 | Gradle project; CI build | Gradle project; CI build |
+## Loader compatibility
+
+| Minecraft | Fabric | Quilt | NeoForge |
+| --- | --- | --- | --- |
+| 1.21.11 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
+| 26.1.2 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
+| 26.2 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
+| 26.3 | Gradle project; CI build | Uses matching Fabric JAR | Gradle project; CI build |
+| 26.4 | Gradle project; CI build | Experimental; Quilt Loader prerelease | Gradle project; CI build |
+
+## Quilt installation notes
+
+Quilt Loader is compatible with Fabric mods, so IrisCache does not need a forked Quilt source set or a second JAR. Use the exact Fabric JAR for the matching Minecraft version.
+
+For Quilt instances:
+- Install a Quilt Loader version that supports the Minecraft version and satisfies the Fabric Loader version requirement in the mod metadata.
+- Install the matching **Fabric API** and Iris releases.
+- Do not install QFAPI/QSL for these newer versions. Quilt retired QFAPI and QSL for new Minecraft releases; Fabric API is the compatibility library to use.
+- Minecraft 26.4 is marked experimental here because the available Quilt Loader support is prerelease, not a stable Quilt 26.4 release.
+
+The Fabric project builds remain the canonical compilation checks for Quilt-compatible artifacts. A successful Fabric build does not by itself count as a live Quilt runtime test.
 
 ## Build validation
 
-Every listed target is included in `.github/workflows/platform-builds.yml` and `scripts/build-all.ps1`. CI verifies compilation and packaging; it does not by itself prove runtime correctness.
+Every Fabric and NeoForge project listed above is included in `.github/workflows/platform-builds.yml` and `scripts/build-all.ps1`. CI verifies compilation and packaging; it does not by itself prove runtime correctness. Quilt reuses the Fabric artifacts and is not duplicated in the Gradle build matrix.
 
 ## Runtime support rule
 
@@ -24,6 +38,8 @@ A target becomes fully supported only after all of the following pass for that e
 - Shader reload and shader-pack switching.
 - Backend mismatch safely falls back to normal compilation.
 - No rendering regression or crash in the tested graphics backend.
+
+For Quilt, the same runtime checks must be performed under Quilt Loader; Fabric CI is not a substitute for that test.
 
 ## Existing shader-cache integrations
 

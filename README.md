@@ -10,7 +10,7 @@
 <p align="center">
   <a href="https://github.com/DuckyCashy/IrisCache/actions/workflows/platform-builds.yml"><img src="https://img.shields.io/github/actions/workflow/status/DuckyCashy/IrisCache/platform-builds.yml?branch=main&label=Platform%20builds&logo=githubactions&logoColor=white" alt="Platform builds"></a>
   <a href="https://github.com/DuckyCashy/IrisCache"><img src="https://img.shields.io/github/license/DuckyCashy/IrisCache?label=License" alt="License"></a>
-  <img src="https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge-8A2BE2" alt="Fabric and NeoForge">
+  <img src="https://img.shields.io/badge/Loaders-Fabric%20%7C%20Quilt%20%7C%20NeoForge-8A2BE2" alt="Fabric, Quilt, and NeoForge">
   <img src="https://img.shields.io/badge/Minecraft-1.21.11--26.4-5b8cdb" alt="Minecraft versions">
 </p>
 
@@ -20,13 +20,13 @@
 
 IrisCache is an experimental project exploring persistent, on-disk storage for compiled shader-program data used by [Iris](https://modrinth.com/mod/iris). The goal is to reduce repeated shader compilation work across game launches and shader reloads.
 
-**Compatibility scope:** this repository targets Minecraft **1.21.11 and 26.1.2–26.4** on Fabric and NeoForge. Minecraft 1.21.1–1.21.10 are intentionally out of scope. The old 1.21.x porting folders and 1.21.1 root/NeoForge build profiles have been removed rather than left as misleading placeholders.
+**Compatibility scope:** this repository targets Minecraft **1.21.11 and 26.1.2–26.4** on Fabric and NeoForge, with Quilt Loader compatibility through the Fabric builds. Minecraft 1.21.1–1.21.10 are intentionally out of scope. The old 1.21.x porting folders and 1.21.1 root/NeoForge build profiles have been removed rather than left as misleading placeholders.
 
-IrisCache remains experimental. A successful build does not replace live-game testing with the matching Iris release, shader packs, and graphics backend.
+Quilt uses the exact same Fabric JAR; there is no separate Quilt codebase or duplicate artifact to drift out of sync. Install Quilt Loader, the matching Fabric API, and Iris. For Minecraft 26.4, Quilt Loader support is currently prerelease/experimental. Quilt's QSL/QFAPI libraries are retired for newer Minecraft versions, so use Fabric API rather than QFAPI.\n\nIrisCache remains experimental. A successful build does not replace live-game testing with the matching Iris release, shader packs, and graphics backend.
 
 ## Compatibility targets
 
-See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact project inventory and validation status.
+See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact project inventory and validation status. Quilt users install the matching Fabric build; no separate Quilt JAR is required.
 
 ## Planned features
 
