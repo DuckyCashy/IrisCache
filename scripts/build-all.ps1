@@ -37,12 +37,12 @@ function Find-Jdk([int]$Major) {
             }
         }
     }
-    foreach ($home in ($candidates | Select-Object -Unique)) {
-        $java = Join-Path $home 'bin\java.exe'
+    foreach ($jdkPath in ($candidates | Select-Object -Unique)) {
+        $java = Join-Path $jdkPath 'bin\java.exe'
         if (-not (Test-Path -LiteralPath $java)) { continue }
         $versionText = (& $java -version 2>&1 | Out-String)
         if ($versionText -match 'version "?(\d+)' -and [int]$Matches[1] -eq $Major) {
-            return $home
+            return $jdkPath
         }
     }
     throw "JDK $Major was not found. Install Oracle JDK $Major or Eclipse Temurin $Major."
