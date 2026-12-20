@@ -35,15 +35,20 @@ IrisCache remains experimental. A successful build does not replace live-game te
 
 See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact project inventory and validation status. Fabric and Quilt produce separate loader-specific JARs.
 
+## Features
+
+- Persistent OpenGL program-binary storage and restoration across game launches.
+- Environment-aware cache keys using shader sources, shader-pack ID, Iris/Minecraft versions, GPU vendor/renderer, driver version, and graphics backend.
+- Cache-entry integrity checks using SHA-256 checksums; corrupt or incompatible entries are discarded safely.
+- Atomic cache writes to avoid leaving partial entries after a crash.
+- Automatic cleanup of expired entries, abandoned temporary files, and least-recently-used entries when the configured size limit is exceeded.
+- Configurable cache enablement, cleanup, expiration period, and maximum size through `config/iriscache.properties`.
+- Safe fallback to Iris' normal shader compilation/linking when a cache entry is missing, invalid, or rejected by the graphics driver.
+
 ## Planned features
 
-- Persistent OpenGL program-binary caching through version-specific Iris hooks.
-- Cache keys that account for shader source, shader pack, Iris/Minecraft version, graphics backend, GPU, and driver.
-- Automatic expiration of entries after a configurable period of inactivity.
-- Maximum cache size with least-recently-used cleanup.
-- Manual cache cleanup and clear controls.
-- Settings through Mod Menu, with a Sodium Options integration planned.
-- Shared cache engine with separate loader-specific adapters.
+- Settings screen integration through Mod Menu.
+- Sodium Options integration.
 
 ## How the cache is designed
 
