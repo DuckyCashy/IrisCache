@@ -55,3 +55,10 @@ tasks.withType(JavaCompile).configureEach {
 tasks.withType(ProcessResources).configureEach {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+// Include the shared mod icon in this platform's distributable JAR.
+tasks.named('processResources') {
+    from('../../../src/main/resources/assets') {
+        into 'assets'
+    }
+}
