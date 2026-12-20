@@ -9,3 +9,10 @@ processResources { inputs.property 'version',project.version; filesMatching('fab
 java { toolchain.languageVersion=JavaLanguageVersion.of(21); withSourcesJar() }
 tasks.withType(JavaCompile).configureEach { options.release=21; options.encoding='UTF-8' }
 loom { mixin { defaultRefmapName='iriscache.refmap.json' } }
+
+// Include the shared mod icon in this platform's distributable JAR.
+tasks.named('processResources') {
+    from('../../../src/main/resources/assets') {
+        into 'assets'
+    }
+}
