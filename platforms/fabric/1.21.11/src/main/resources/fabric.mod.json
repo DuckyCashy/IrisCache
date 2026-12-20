@@ -3,10 +3,17 @@
   "id": "iriscache",
   "version": "${version}",
   "name": "IrisCache",
-  "description": "Persistent shader-program cache infrastructure for Iris.",
+  "description": "Persistent shader-program and Vulkan pipeline cache for Iris.",
   "authors": [
-    "Duckycash"
+    "RealDuckycash",
+    "SmileyStamp"
   ],
+  "contact": {
+    "homepage": "https://github.com/DuckyCashy/IrisCache",
+    "issues": "https://github.com/DuckyCashy/IrisCache/issues",
+    "sources": "https://github.com/DuckyCashy/IrisCache",
+    "discord": "https://discord.gg/HsEqqr4x44"
+  },
   "license": "MIT",
   "environment": "client",
   "entrypoints": {
@@ -22,7 +29,18 @@
   },
   "suggests": {
     "sodium": "*",
-    "modmenu": "*"
+    "modmenu": "*",
+    "sodium_options_api": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.homepage": "https://github.com/DuckyCashy/IrisCache",
+        "modmenu.issues": "https://github.com/DuckyCashy/IrisCache/issues",
+        "modmenu.sources": "https://github.com/DuckyCashy/IrisCache",
+        "modmenu.discord": "https://discord.gg/HsEqqr4x44"
+      }
+    }
   },
   "mixins": [
     "iriscache.mixins.json"
