@@ -37,7 +37,7 @@ See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact p
 
 ## Planned features
 
-- Persistent OpenGL program binaries with version-specific Iris hooks.
+- Persistent OpenGL program-binary caching through version-specific Iris hooks.
 - Cache keys that account for shader source, shader pack, Iris/Minecraft version, graphics backend, GPU, and driver.
 - Automatic expiration of entries after a configurable period of inactivity.
 - Maximum cache size with least-recently-used cleanup.
@@ -52,7 +52,9 @@ See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact p
 - **Automatic cleanup:** old entries can expire, and the cache can enforce a size limit.
 - **Backend isolation:** graphics program binaries are not assumed to be portable between GPUs, drivers, OpenGL, and Vulkan.
 
-The 26.1.2 and 26.2 profiles use Iris' legacy program-builder path. The 26.3 and 26.4 profiles use the newer Iris shader-binding path, with Vulkan pipeline-cache persistence hooks. Cache hits and fallback behavior still require live-game validation for each exact target.
+The 26.1.2 and 26.2 profiles use Iris' legacy program-builder path. The 26.3 and 26.4 Fabric and NeoForge profiles hook the RenderPearl `GlStateManager` calls used by Iris' newer `GlShaderBindings` path. This lets IrisCache intercept program creation, compilation, attachment, and linking so a compatible cached OpenGL program binary can be restored before the normal compile/link work. The Quilt 26.3 and 26.4 projects reuse the corresponding Fabric implementation.
+
+The 26.3/26.4 hook targets have been updated to match Iris' RenderPearl calls. However, successful compilation of the projects and actual cache hits in a running game must still be verified for each target; until then, treat persistent reuse as experimental. If a cache entry is missing, incompatible, or rejected by the driver, IrisCache must fall back to Iris' normal shader compilation path.
 
 ## Configuration
 
