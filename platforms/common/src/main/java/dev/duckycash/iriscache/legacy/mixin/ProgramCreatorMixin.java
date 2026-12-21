@@ -3,6 +3,7 @@ package dev.duckycash.iriscache.legacy.mixin;
 import dev.duckycash.iriscache.cache.ProgramCacheKey;
 import dev.duckycash.iriscache.cache.opengl.OpenGlProgramBinaryCache;
 import net.irisshaders.iris.gl.shader.GlShader;
+import net.irisshaders.iris.platform.IrisPlatformHelpers;
 import net.minecraft.SharedConstants;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL20C;
@@ -127,12 +128,19 @@ abstract class ProgramCreatorMixin {
             String driver = GL11C.glGetString(GL11C.GL_VERSION)
                     + "|" + GL20C.glGetString(GL20C.GL_SHADING_LANGUAGE_VERSION);
 
+            String irisVersion;
+            try {
+                irisVersion = IrisPlatformHelpers.getInstance().getVersion();
+            } catch (RuntimeException unavailable) {
+                irisVersion = "unknown-iris-version";
+            }
+
             return new ProgramCacheKey(
                     vertex,
                     fragment,
                     (geometry == null ? "" : geometry) + otherStages,
                     name,
-                    "1.10.x+1.21.11",
+                    irisVersion,
                     SharedConstants.getGameVersion().getName(),
                     vendor,
                     renderer,
