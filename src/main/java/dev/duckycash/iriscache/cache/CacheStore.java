@@ -46,7 +46,7 @@ public final class CacheStore {
      * Returns a verified binary, or null for a cache miss/corrupt entry.
      * Corrupt and unsupported entries are deleted rather than passed to a driver.
      */
-    public synchronized byte[] get(String cacheKey) throws IOException {
+    public byte[] get(String cacheKey) throws IOException {
         if (!config.enabled() || cacheKey == null || cacheKey.isBlank()) return null;
         Path file = binaryPath(cacheKey);
         if (!Files.isRegularFile(file)) return null;
@@ -81,7 +81,8 @@ public final class CacheStore {
                 return null;
             }
 
-            Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.from(Instant.now()));
+            // Do not touch file metadata on the render thread for every cache hit.
+            // Cleanup is performed in the background at startup, so reads stay read-only.
             return payload;
         } catch (RuntimeException malformedEntry) {
             Files.deleteIfExists(file);
@@ -91,7 +92,8 @@ public final class CacheStore {
 
     /**
      * Writes a complete entry atomically. Empty and oversized payloads are ignored.
-     * Size/expiration cleanup runs after each successful write when enabled.
+     * Cleanup is intentionally not run here: writes happen during shader loading,
+     * often on the render thread. Startup cleanup is scheduled asynchronously.
      */
     public synchronized void put(String cacheKey, byte[] binary) throws IOException {
         if (!config.enabled() || cacheKey == null || cacheKey.isBlank()
@@ -124,7 +126,6 @@ public final class CacheStore {
             Files.deleteIfExists(temporary);
         }
 
-        if (config.automaticCleanup()) cleanup();
     }
 
     /** Removes expired entries, abandoned temporary files, and least-recently-used entries over the size cap. */
