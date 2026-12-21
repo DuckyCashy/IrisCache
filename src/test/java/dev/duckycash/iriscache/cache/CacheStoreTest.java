@@ -98,6 +98,21 @@ class CacheStoreTest {
     }
 
     @Test
+    void cacheHitDoesNotWriteFileMetadata() throws IOException {
+        CacheStore store = newStore();
+        store.put("read-only-hit", new byte[] {4, 5, 6});
+        Path entry;
+        try (var files = Files.list(temporaryDirectory.resolve("cache"))) {
+            entry = files.filter(path -> path.toString().endsWith(".bin")).findFirst().orElseThrow();
+        }
+        FileTime originalTime = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
+        Files.setLastModifiedTime(entry, originalTime);
+
+        assertArrayEquals(new byte[] {4, 5, 6}, store.get("read-only-hit"));
+        assertEquals(originalTime, Files.getLastModifiedTime(entry));
+    }
+
+    @Test
     void ignoresEmptyPayloadsAndBlankKeys() throws IOException {
         CacheStore store = newStore();
         store.put("empty", new byte[0]);
