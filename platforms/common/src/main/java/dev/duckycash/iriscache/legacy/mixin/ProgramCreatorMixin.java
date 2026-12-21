@@ -1,28 +1,154 @@
 package dev.duckycash.iriscache.legacy.mixin;
+
 import dev.duckycash.iriscache.cache.ProgramCacheKey;
 import dev.duckycash.iriscache.cache.opengl.OpenGlProgramBinaryCache;
+import net.fabricmc.loader.api.FabricLoader;
+import net.irisshaders.iris.gl.shader.GlShader;
+import net.minecraft.SharedConstants;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL20C;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Coerce;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-@Mixin(targets="net.irisshaders.iris.gl.shader.ProgramCreator", remap=false)
+
+@Mixin(targets = "net.irisshaders.iris.gl.shader.ProgramCreator", remap = false)
 abstract class ProgramCreatorMixin {
- @Unique private static final ThreadLocal<String> iriscache$key=new ThreadLocal<>();
- @Unique private static final ThreadLocal<Boolean> iriscache$restored=ThreadLocal.withInitial(()->false);
- @Redirect(remap=false,method="create",at=@At(value="INVOKE",target="Lcom/mojang/blaze3d/opengl/GlStateManager;glCreateProgram()I"))
- private static int iriscache$createProgram(String name,@Coerce Object[] shaders){int p=GL20C.glCreateProgram();String k=iriscache$key(name,shaders);OpenGlProgramBinaryCache.makeBinaryRetrievable(p);boolean r=OpenGlProgramBinaryCache.restore(p,k);iriscache$key.set(k);iriscache$restored.set(r);return p;}
- @Redirect(remap=false,method="create",at=@At(value="INVOKE",target="Lcom/mojang/blaze3d/opengl/GlStateManager;glAttachShader(II)V"))
- private static void iriscache$attach(int p,int s){if(!iriscache$restored.get())GL20C.glAttachShader(p,s);}
- @Redirect(remap=false,method="create",at=@At(value="INVOKE",target="Lcom/mojang/blaze3d/opengl/GlStateManager;glLinkProgram(I)V"))
- private static void iriscache$link(int p){if(iriscache$restored.get())return;GL20C.glLinkProgram(p);OpenGlProgramBinaryCache.store(p,iriscache$key.get());}
- @Redirect(remap=false,method="create",at=@At(value="INVOKE",target="Lnet/irisshaders/iris/gl/IrisRenderSystem;detachShader(II)V"))
- private static void iriscache$detach(int p,int s){if(!iriscache$restored.get())GL20C.glDetachShader(p,s);}
- @Inject(method="create",at=@At("RETURN"),remap=false)
- private static void iriscache$clear(String n,@Coerce Object[] s,CallbackInfoReturnable<Integer> ci){iriscache$key.remove();iriscache$restored.remove();}
- @Unique private static String iriscache$key(String name,Object[] shaders){try{String v=null,f=null,g=null;StringBuilder other=new StringBuilder();for(Object o:shaders){if(!(o instanceof ShaderSourceAccess a))return null;String n=a.iriscache$getName(),s=a.iriscache$getSource();if(n==null||s==null)return null;if(n.endsWith(".vsh"))v=s;else if(n.endsWith(".fsh"))f=s;else if(n.endsWith(".gsh"))g=s;else other.append(n).append('\n').append(s).append('\n');}String vendor=GL11C.glGetString(GL11C.GL_VENDOR),renderer=GL11C.glGetString(GL11C.GL_RENDERER),driver=GL11C.glGetString(GL11C.GL_VERSION)+"|"+GL20C.glGetString(GL20C.GL_SHADING_LANGUAGE_VERSION);return new ProgramCacheKey(v,f,(g==null?"":g)+other,name,"1.10.8+1.21.11","1.21.11",vendor,renderer,driver,"OpenGL").value();}catch(RuntimeException e){return null;}}
+    @Unique
+    private static final ThreadLocal<String> iriscache$key = new ThreadLocal<>();
+
+    @Unique
+    private static final ThreadLocal<Boolean> iriscache$restored = ThreadLocal.withInitial(() -> false);
+
+    @Redirect(
+            method = "create",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/blaze3d/opengl/GlStateManager;glCreateProgram()I"
+            )
+    )
+    private static int iriscache$createProgram(String name, GlShader[] shaders) {
+        int program = GL20C.glCreateProgram();
+        String key = iriscache$createKey(name, shaders);
+
+        OpenGlProgramBinaryCache.makeBinaryRetrievable(program);
+        boolean restored = OpenGlProgramBinaryCache.restore(program, key);
+
+        iriscache$key.set(key);
+        iriscache$restored.set(restored);
+        return program;
+    }
+
+    @Redirect(
+            method = "create",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/blaze3d/opengl/GlStateManager;glAttachShader(II)V"
+            )
+    )
+    private static void iriscache$attachShader(int program, int shader) {
+        if (!iriscache$restored.get()) {
+            GL20C.glAttachShader(program, shader);
+        }
+    }
+
+    @Redirect(
+            method = "create",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lcom/mojang/blaze3d/opengl/GlStateManager;glLinkProgram(I)V"
+            )
+    )
+    private static void iriscache$linkProgram(int program) {
+        if (iriscache$restored.get()) {
+            return;
+        }
+
+        GL20C.glLinkProgram(program);
+        OpenGlProgramBinaryCache.store(program, iriscache$key.get());
+    }
+
+    @Redirect(
+            method = "create",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/irisshaders/iris/gl/IrisRenderSystem;detachShader(II)V"
+            )
+    )
+    private static void iriscache$detachShader(int program, int shader) {
+        if (!iriscache$restored.get()) {
+            GL20C.glDetachShader(program, shader);
+        }
+    }
+
+    @Inject(method = "create", at = @At("RETURN"))
+    private static void iriscache$clearThreadState(
+            String name,
+            GlShader[] shaders,
+            CallbackInfoReturnable<Integer> cir
+    ) {
+        iriscache$key.remove();
+        iriscache$restored.remove();
+    }
+
+    @Unique
+    private static String iriscache$irisVersion() {
+        return FabricLoader.getInstance().getModContainer("iris")
+                .map(container -> container.getMetadata().getVersion().getFriendlyString())
+                .orElse("unknown-iris-version");
+    }
+
+    @Unique
+    private static String iriscache$createKey(String name, GlShader[] shaders) {
+        try {
+            String vertex = null;
+            String fragment = null;
+            String geometry = null;
+            StringBuilder otherStages = new StringBuilder();
+
+            for (GlShader shaderObject : shaders) {
+                if (!(shaderObject instanceof ShaderSourceAccess shader)) {
+                    return null;
+                }
+
+                String shaderName = shader.iriscache$getName();
+                String source = shader.iriscache$getSource();
+                if (shaderName == null || source == null) {
+                    return null;
+                }
+
+                if (shaderName.endsWith(".vsh")) {
+                    vertex = source;
+                } else if (shaderName.endsWith(".fsh")) {
+                    fragment = source;
+                } else if (shaderName.endsWith(".gsh")) {
+                    geometry = source;
+                } else {
+                    otherStages.append(shaderName).append('\n').append(source).append('\n');
+                }
+            }
+
+            String vendor = GL11C.glGetString(GL11C.GL_VENDOR);
+            String renderer = GL11C.glGetString(GL11C.GL_RENDERER);
+            String driver = GL11C.glGetString(GL11C.GL_VERSION)
+                    + "|" + GL20C.glGetString(GL20C.GL_SHADING_LANGUAGE_VERSION);
+
+            return new ProgramCacheKey(
+                    vertex,
+                    fragment,
+                    (geometry == null ? "" : geometry) + otherStages,
+                    name,
+                    iriscache$irisVersion(),
+                    SharedConstants.getGameVersion().getName(),
+                    vendor,
+                    renderer,
+                    driver,
+                    "OpenGL"
+            ).value();
+        } catch (RuntimeException failure) {
+            return null;
+        }
+    }
 }
