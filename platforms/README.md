@@ -1,11 +1,11 @@
 # Platform and version layout
 
-IrisCache maintains separate Gradle build projects for Fabric, Quilt, and NeoForge. Each loader has its own metadata and packaged artifact. The Quilt projects use Quilt Loader metadata and share the matching Fabric-version Java sources so the implementations do not drift apart.
+IrisCache maintains separate Gradle build projects for Fabric, Quilt, and NeoForge. Each loader has its own metadata and packaged artifact. The supported Quilt project uses Quilt Loader metadata and shares the matching Fabric/common Java sources so the implementations do not drift apart.
 
 ## Version coverage
 
-- Minecraft 1.21.11
-- Minecraft 26.1.2, 26.2, 26.3, and 26.4
+- Minecraft 1.21.11 on Fabric, Quilt, and NeoForge
+- Minecraft 26.1.2, 26.2, 26.3, and 26.4 on Fabric and NeoForge
 
 Minecraft 1.21.1–1.21.10 are intentionally out of scope.
 
@@ -16,17 +16,15 @@ Minecraft 1.21.1–1.21.10 are intentionally out of scope.
 | Fabric | 1.21.11 | `platforms/fabric/1.21.11` |
 | Fabric | 26.1.2–26.4 | `platforms/fabric/<version>` |
 | Quilt | 1.21.11 | `platforms/quilt/1.21.11` |
-| Quilt | 26.1.2–26.4 | `platforms/quilt/<version>` |
+| Quilt | 26.1.2–26.4 | Not targeted; no matching Iris Quilt releases |
 | NeoForge | 1.21.11 | `platforms/neoforge/1.21.11` |
 | NeoForge | 26.1.2–26.4 | `platforms/neoforge/<version>` |
 
 ## Quilt implementation
 
-Every Quilt target has its own `build.gradle`, `gradle.properties`, `settings.gradle`, and `quilt.mod.json`. The metadata declares the Quilt Loader dependency, Minecraft/Java/Iris constraints, the client entrypoint, and the Mixin configuration. The build packages Quilt metadata and excludes Fabric metadata.
+The supported Quilt target is 1.21.11. Its metadata declares Quilt Loader, Minecraft/Java constraints, Iris 1.10.6, the client entrypoint, and the Mixin configuration. The build packages Quilt metadata and excludes Fabric metadata.
 
-The Quilt projects reuse the matching Fabric version's Java sources and resources, but produce separate Quilt artifacts. They do not depend on QSL or QFAPI. The 26.x targets use the matching Fabric API release, as recommended by Quilt for newer Minecraft versions.
-
-Minecraft 26.4 remains experimental because Quilt Loader support is prerelease. CI compiles each Quilt target, but live-game validation under Quilt is still required before claiming runtime verification.
+The Quilt 1.21.11 project reuses the matching Fabric/common Java sources and resources, but produces a separate Quilt artifact. Iris 1.10.6 is used because it is the latest 1.21.11 Iris release explicitly tagged for Quilt. Quilt 26.x is not included in CI or release builds until Iris publishes compatible Quilt releases.
 
 ## Adding a build target
 
