@@ -2,7 +2,6 @@ package dev.duckycash.iriscache.legacy.mixin;
 
 import dev.duckycash.iriscache.cache.ProgramCacheKey;
 import dev.duckycash.iriscache.cache.opengl.OpenGlProgramBinaryCache;
-import net.fabricmc.loader.api.FabricLoader;
 import net.irisshaders.iris.gl.shader.GlShader;
 import net.minecraft.SharedConstants;
 import org.lwjgl.opengl.GL11C;
@@ -94,13 +93,6 @@ abstract class ProgramCreatorMixin {
     }
 
     @Unique
-    private static String iriscache$irisVersion() {
-        return FabricLoader.getInstance().getModContainer("iris")
-                .map(container -> container.getMetadata().getVersion().getFriendlyString())
-                .orElse("unknown-iris-version");
-    }
-
-    @Unique
     private static String iriscache$createKey(String name, GlShader[] shaders) {
         try {
             String vertex = null;
@@ -140,7 +132,7 @@ abstract class ProgramCreatorMixin {
                     fragment,
                     (geometry == null ? "" : geometry) + otherStages,
                     name,
-                    iriscache$irisVersion(),
+                    "1.10.x+1.21.11",
                     SharedConstants.getGameVersion().getName(),
                     vendor,
                     renderer,
