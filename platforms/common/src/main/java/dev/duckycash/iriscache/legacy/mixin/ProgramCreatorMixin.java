@@ -141,7 +141,7 @@ abstract class ProgramCreatorMixin {
                     (geometry == null ? "" : geometry) + otherStages,
                     name,
                     irisVersion,
-                    SharedConstants.getGameVersion().getName(),
+                    SharedConstants.VERSION_STRING,
                     vendor,
                     renderer,
                     driver,
