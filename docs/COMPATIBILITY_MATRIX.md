@@ -6,19 +6,19 @@ IrisCache's maintained development targets begin at Minecraft **1.21.11**. Minec
 
 | Minecraft | Fabric | Quilt | NeoForge |
 | --- | --- | --- | --- |
-| 1.21.11 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
-| 26.1.2 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
-| 26.2 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
-| 26.3 | Gradle project; CI build | Dedicated Quilt project; CI build | Gradle project; CI build |
-| 26.4 | Gradle project; CI build | Dedicated Quilt project; CI build; experimental loader | Gradle project; CI build |
+| 1.21.11 | Gradle project; CI build | Dedicated Quilt project; Iris 1.10.6; CI build | Gradle project; CI build |
+| 26.1.2 | Gradle project; CI build | Not targeted: no matching Iris Quilt release | Gradle project; CI build |
+| 26.2 | Gradle project; CI build | Not targeted: no matching Iris Quilt release | Gradle project; CI build |
+| 26.3 | Gradle project; CI build | Not targeted: no matching Iris Quilt release | Gradle project; CI build |
+| 26.4 | Gradle project; CI build | Not targeted: no matching Iris Quilt release | Gradle project; CI build |
 
 ## Quilt implementation
 
-Each supported Minecraft version has a separate project under `platforms/quilt/<version>`. These projects package a real `quilt.mod.json`, declare Quilt Loader and the client entrypoint, include the version-matched Iris dependency, and package the matching Mixin configuration. Fabric metadata is excluded from the Quilt artifact.
+The supported Quilt target is Minecraft 1.21.11. Its project packages a real `quilt.mod.json`, declares Quilt Loader and the client entrypoint, uses Iris 1.10.6 (the latest 1.21.11 release explicitly tagged for Quilt), and packages the matching Mixin configuration. Fabric metadata is excluded from the Quilt artifact. Quilt 26.x projects are not part of the release or CI matrix because the matching Iris 26.x releases are not tagged for Quilt.
 
-The Quilt builds reuse the matching Fabric project's Java sources and resources to avoid maintaining two copies of the same implementation. The resulting Quilt JAR is a separate artifact and is built independently in CI and by `scripts/build-all.bat`.
+The Quilt 1.21.11 build reuses the matching Fabric/common Java sources and resources to avoid maintaining two copies of the implementation. It produces a separate Quilt artifact and is built independently in CI and by `scripts/build-all.bat`.
 
-Quilt Loader provides the Fabric compatibility APIs used by IrisCache. The 26.x projects also depend on the matching Fabric API release. QSL and QFAPI are not used for these newer targets because Quilt discontinued them for new Minecraft releases.
+Quilt Loader provides the Fabric compatibility APIs used by IrisCache. 
 
 Minecraft 26.4 remains experimental because the available Quilt Loader line is prerelease. A CI build confirms compilation and packaging, not runtime behavior.
 
