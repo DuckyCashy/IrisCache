@@ -41,7 +41,7 @@ See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact p
 - Environment-aware cache keys using shader sources, shader-pack ID, Iris/Minecraft versions, GPU vendor/renderer, driver version, and graphics backend.
 - Cache-entry integrity checks using SHA-256 checksums; corrupt or incompatible entries are discarded safely.
 - Atomic cache writes to avoid leaving partial entries after a crash.
-- Automatic cleanup of expired entries, abandoned temporary files, and least-recently-used entries when the configured size limit is exceeded.
+- Automatic cleanup of expired entries, abandoned temporary files, and oldest entries when the configured size limit is exceeded; cleanup runs on a background thread rather than blocking shader loading.
 - Configurable cache enablement, cleanup, expiration period, and maximum size through `config/iriscache.properties`.
 - Safe fallback to Iris' normal shader compilation/linking when a cache entry is missing, invalid, or rejected by the graphics driver.
 
@@ -54,7 +54,7 @@ See [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) for the exact p
 
 - **Environment-aware keys:** cache entries are tied to the shader source and graphics environment that produced them.
 - **Safe writes:** files are written atomically to avoid leaving partial entries after a crash.
-- **Automatic cleanup:** old entries can expire, and the cache can enforce a size limit.
+- **Non-blocking maintenance:** expiration and size-limit cleanup run in the background at startup. Cache reads no longer write file timestamps, avoiding extra metadata I/O on the render thread.
 - **Backend isolation:** graphics program binaries are not assumed to be portable between GPUs, drivers, OpenGL, and Vulkan.
 
 The 1.21.11, 26.1.2, and 26.2 profiles use Iris' legacy program-builder path. The 26.3 and 26.4 Fabric and NeoForge profiles hook the RenderPearl `GlStateManager` calls used by Iris' newer `GlShaderBindings` path. This lets IrisCache intercept program creation, compilation, attachment, and linking so a compatible cached OpenGL program binary can be restored before the normal compile/link work.
