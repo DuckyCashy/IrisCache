@@ -31,15 +31,22 @@ public final class OpenGlProgramBinaryCache {
     public static boolean isSupported() {
         try {
             return GL.getCapabilities().OpenGL41;
-        } catch (IllegalStateException noCurrentContext) {
+        } catch (RuntimeException noUsableContext) {
+            // Cache support must never prevent Iris from compiling shaders normally.
             return false;
         }
     }
 
     /** Must be called after glCreateProgram and before the program is linked. */
     public static void makeBinaryRetrievable(int program) {
-        if (isSupported()) {
+        if (!isSupported()) return;
+
+        try {
             GL41C.glProgramParameteri(program, GL41C.GL_PROGRAM_BINARY_RETRIEVABLE_HINT, GL11C.GL_TRUE);
+        } catch (RuntimeException unsupportedDriverOperation) {
+            // Some drivers expose incomplete program-binary support. Disable caching
+            // for this program rather than interrupting Iris' normal shader pipeline.
+            IrisCacheLog.info("OpenGL program-binary hint unavailable; using normal Iris shader compilation.");
         }
     }
 
