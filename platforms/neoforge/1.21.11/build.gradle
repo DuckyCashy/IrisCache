@@ -2,7 +2,7 @@ plugins { id 'net.neoforged.moddev' version '2.0.151' }
 repositories { maven { url='https://maven.fabricmc.net/' }; mavenCentral(); maven { url='https://api.modrinth.com/maven' } }
 dependencies { compileOnly 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7'; annotationProcessor 'net.fabricmc:sponge-mixin:0.17.0+mixin.0.8.7'; compileOnly 'maven.modrinth:YL57xq9U:6zJsI0eO'; compileOnly 'org.lwjgl:lwjgl-vulkan:3.3.3' }
 group='dev.duckycash.iriscache'
-version='0.1.0'
+version='0.1.1'
 base { archivesName='iriscache-neoforge-1.21.11' }
 java { toolchain.languageVersion=JavaLanguageVersion.of(21); withSourcesJar() }
 sourceSets.main.java { srcDirs=['src/main/java','../../../src/main/java','../../common/src/main/java']; exclude 'dev/duckycash/iriscache/IrisCacheClient.java'; exclude 'dev/duckycash/iriscache/integration/**'; exclude 'dev/duckycash/iriscache/fabric/legacy/mixin/**' }
