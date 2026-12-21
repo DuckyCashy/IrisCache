@@ -5,6 +5,8 @@ import dev.duckycash.iriscache.config.CacheConfig;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Loader-neutral lifecycle for IrisCache.
@@ -14,6 +16,12 @@ import java.nio.file.Path;
  * across Fabric, Quilt, and NeoForge.
  */
 public final class CacheRuntime {
+    private static final ExecutorService CLEANUP_EXECUTOR = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "IrisCache-Cleanup");
+        thread.setDaemon(true);
+        return thread;
+    });
+
     private static volatile CacheConfig config;
     private static volatile CacheStore cache;
 
@@ -24,13 +32,21 @@ public final class CacheRuntime {
 
         CacheConfig loadedConfig = CacheConfig.load(configDirectory.resolve("iriscache.properties"));
         CacheStore loadedCache = new CacheStore(gameDirectory.resolve(".iriscache"), loadedConfig);
-        CacheStore.CleanupResult result = loadedCache.cleanup();
-
         config = loadedConfig;
         cache = loadedCache;
 
-        IrisCacheLog.info("Initialized: {} entries removed, {} bytes reclaimed",
-                result.removedEntries(), result.reclaimedBytes());
+        IrisCacheLog.info("Initialized persistent shader cache.");
+        if (loadedConfig.automaticCleanup()) {
+            CLEANUP_EXECUTOR.execute(() -> {
+                try {
+                    CacheStore.CleanupResult result = loadedCache.cleanup();
+                    IrisCacheLog.info("Background cleanup: {} entries removed, {} bytes reclaimed",
+                            result.removedEntries(), result.reclaimedBytes());
+                } catch (IOException failure) {
+                    IrisCacheLog.info("Background cache cleanup failed: {}", failure.toString());
+                }
+            });
+        }
     }
 
     public static CacheConfig config() { return config; }
