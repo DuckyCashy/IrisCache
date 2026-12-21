@@ -84,7 +84,6 @@ Install JDK 21 and JDK 25. Run `scripts/build-all.bat` to build every configured
 | Quilt 1.21.11 | `platforms/quilt/1.21.11` |
 | NeoForge 1.21.11 | `platforms/neoforge/1.21.11` |
 | Fabric 26.1.2, 26.2, 26.3, 26.4 | `platforms/fabric/<version>` |
-| Quilt 1.21.11 | `platforms/quilt/1.21.11` |
 | NeoForge 26.1.2, 26.2, 26.3, 26.4 | `platforms/neoforge/<version>` |
 
 ## Reporting issues
