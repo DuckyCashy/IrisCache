@@ -6,7 +6,8 @@
   "description": "Persistent shader-program and Vulkan pipeline cache for Iris.",
   "authors": [
     "RealDuckycash",
-    "SmileyStamp"
+    "SmileyStamp",
+    "Plawie"
   ],
   "contact": {
     "homepage": "https://github.com/DuckyCashy/IrisCache",
