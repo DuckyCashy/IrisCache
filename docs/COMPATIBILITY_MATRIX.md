@@ -20,7 +20,7 @@ The Quilt 1.21.11 build reuses the matching Fabric/common Java sources and resou
 
 Quilt Loader provides the Fabric compatibility APIs used by IrisCache. 
 
-Minecraft 26.4 remains experimental because the available Quilt Loader line is prerelease. A CI build confirms compilation and packaging, not runtime behavior.
+A CI build confirms compilation and packaging, not runtime behavior.
 
 ## Build validation
 
