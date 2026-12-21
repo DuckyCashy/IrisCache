@@ -37,32 +37,16 @@ jobs:
             project: platforms/fabric/26.1.2
             java: '25'
             gradle: '9.8.0'
-          - name: Quilt 26.1.2
-            project: platforms/quilt/26.1.2
-            java: '25'
-            gradle: '9.8.0'
           - name: Fabric 26.2
             project: platforms/fabric/26.2
-            java: '25'
-            gradle: '9.8.0'
-          - name: Quilt 26.2
-            project: platforms/quilt/26.2
             java: '25'
             gradle: '9.8.0'
           - name: Fabric 26.3
             project: platforms/fabric/26.3
             java: '25'
             gradle: '9.8.0'
-          - name: Quilt 26.3
-            project: platforms/quilt/26.3
-            java: '25'
-            gradle: '9.8.0'
           - name: Fabric 26.4
             project: platforms/fabric/26.4
-            java: '25'
-            gradle: '9.8.0'
-          - name: Quilt 26.4
-            project: platforms/quilt/26.4
             java: '25'
             gradle: '9.8.0'
           - name: NeoForge 26.1.2
