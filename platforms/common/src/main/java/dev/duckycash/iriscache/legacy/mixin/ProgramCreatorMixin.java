@@ -4,7 +4,6 @@ import dev.duckycash.iriscache.cache.ProgramCacheKey;
 import dev.duckycash.iriscache.cache.opengl.OpenGlProgramBinaryCache;
 import net.irisshaders.iris.gl.shader.GlShader;
 import net.irisshaders.iris.platform.IrisPlatformHelpers;
-import net.minecraft.SharedConstants;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL20C;
 import org.spongepowered.asm.mixin.Mixin;
@@ -141,7 +140,7 @@ abstract class ProgramCreatorMixin {
                     (geometry == null ? "" : geometry) + otherStages,
                     name,
                     irisVersion,
-                    SharedConstants.VERSION_STRING,
+                    "unknown-minecraft-version",
                     vendor,
                     renderer,
                     driver,
